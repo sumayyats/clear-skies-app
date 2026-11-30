@@ -1,0 +1,97 @@
+import Foundation
+
+// Fake backend that lives in memory. Used when there is no Config.plist, and in tests.
+// Everything disappears when the app quits, which is exactly what you want while designing.
+
+final class MockSkyRepository: SkyRepository {
+    private(set) var skies: [Sky]
+    private(set) var reports: [(skyID: UUID, reason: String)] = []
+    private let blocks: BlockList
+    /// In mock mode there is no moderator, so new posts can approve themselves to be visible.
+    private let autoApprove: Bool
+
+    init(skies: [Sky] = [], blocks: BlockList = BlockList(), autoApprove: Bool = false) {
+        self.skies = skies
+        self.blocks = blocks
+        self.autoApprove = autoApprove
+    }
+
+    func listApproved() async throws -> [Sky] {
+        skies
+            .filter { $0.status == .approved && !blocks.contains($0.authorId) }
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    func create(_ draft: NewSky) async throws {
+        // Keep the photo in a temporary file so the sheet and list can show it.
+        let path = "mock-\(UUID().uuidString).jpg"
+        try? draft.photoJPEG.write(to: Self.photoFolder.appendingPathComponent(path))
+        let sky = Sky(
+            id: UUID(),
+            createdAt: Date(),
+            authorId: Self.deviceAuthorID,
+            city: draft.city.name,
+            region: draft.city.region,
+            countryCode: draft.city.countryCode,
+            lat: draft.city.lat,
+            lng: draft.city.lng,
+            photoPath: path,
+            hazeLevel: draft.hazeLevel,
+            note: draft.note,
+            aqi: draft.aqi,
+            tags: draft.tags.map(\.rawValue).sorted(),
+            status: autoApprove ? .approved : .pending
+        )
+        skies.append(sky)
+    }
+
+    func report(skyID: UUID, reason: String) async throws {
+        reports.append((skyID, reason))
+    }
+
+    func block(authorID: UUID) async {
+        blocks.add(authorID)
+    }
+
+    func photoURL(for sky: Sky) -> URL? {
+        let url = Self.photoFolder.appendingPathComponent(sky.photoPath)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    private static var photoFolder: URL { FileManager.default.temporaryDirectory }
+
+    /// Stands in for the anonymous user id the real backend would give us.
+    static let deviceAuthorID = UUID(uuidString: "00000000-0000-0000-0000-00000000A11C")!
+}
+
+// MARK: Sample skies (debug only, always labelled "Sample")
+
+extension Sky {
+    static func samples(now: Date = Date()) -> [Sky] {
+        func make(_ city: String, _ region: String, _ cc: String, _ lat: Double, _ lng: Double,
+                  _ level: HazeLevel, hoursAgo: Double, note: String?) -> Sky {
+            Sky(id: UUID(), createdAt: now.addingTimeInterval(-hoursAgo * 3600),
+                authorId: UUID(), city: city, region: region, countryCode: cc, lat: lat, lng: lng,
+                photoPath: "sample", hazeLevel: level, note: note, aqi: nil, tags: [],
+                status: .approved, isSample: true)
+        }
+        return [
+            make("Palangka Raya", "Central Kalimantan", "ID", -2.21, 113.92, .heavy, hoursAgo: 2, note: "Sample"),
+            make("Sampit", "Central Kalimantan", "ID", -2.53, 112.95, .red, hoursAgo: 3, note: "Sample"),
+            make("Pontianak", "West Kalimantan", "ID", -0.03, 109.34, .heavy, hoursAgo: 8, note: "Sample"),
+            make("Pekanbaru", "Riau", "ID", 0.51, 101.45, .red, hoursAgo: 5, note: "Sample"),
+            make("Jambi", "Jambi", "ID", -1.61, 103.61, .hazy, hoursAgo: 30, note: "Sample"),
+            make("Palembang", "South Sumatra", "ID", -2.98, 104.78, .heavy, hoursAgo: 50, note: "Sample"),
+            make("Singapore", "", "SG", 1.35, 103.82, .hazy, hoursAgo: 9, note: "Sample"),
+            make("Kuala Lumpur", "Kuala Lumpur", "MY", 3.14, 101.69, .hazy, hoursAgo: 12, note: "Sample"),
+            make("Kuching", "Sarawak", "MY", 1.55, 110.34, .clear, hoursAgo: 20, note: "Sample"),
+            make("Jayapura", "Papua", "ID", -2.53, 140.72, .clear, hoursAgo: 70, note: "Sample"),
+            make("Jakarta", "Jakarta", "ID", -6.21, 106.85, .hazy, hoursAgo: 1, note: "Sample"),
+            make("Sydney", "New South Wales", "AU", -33.87, 151.21, .clear, hoursAgo: 40, note: "Sample"),
+            make("Manaus", "Amazonas", "BR", -3.12, -60.02, .heavy, hoursAgo: 100, note: "Sample"),
+            make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 4, note: "Sample"),
+            make("Edinburgh", "Scotland", "GB", 55.95, -3.19, .hazy, hoursAgo: 15, note: "Sample"),
+            make("Los Angeles", "California", "US", 34.05, -118.24, .hazy, hoursAgo: 260, note: "Sample"),
+        ]
+    }
+}

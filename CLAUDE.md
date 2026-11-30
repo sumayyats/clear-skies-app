@@ -1,0 +1,78 @@
+# Clear Skies (iPhone app)
+
+An awareness app about forest fires and haze, starting with Indonesia (Kalimantan, Sumatera, Papua) and neighbouring countries, then forest burning worldwide. **Main feature:** people post a picture of the sky where they are, and everyone sees those skies on an interactive 3D globe. The home screen IS the globe.
+
+Mascot: **Orangi**, an orangutan. Tone: warm, calm, factual. Never scary, never preachy, never political attacks. Feel: CLEAN, CUTE, SIMPLE, lots of breathing room, native iOS.
+
+The owner (Mayya, who builds the app) is a designer who is learning to code. **Explain in plain language, keep files small, comment anything non-obvious, and say exactly how to run things in Xcode.**
+
+A sister project, the card game "Orangi's Clear Skies" (web, `~/Clear Skies Project`), is separate. **Never modify it.** Orangi artwork may be copied from it.
+
+## Stack
+- Swift + SwiftUI, iPhone only, portrait only, **minimum iOS 18**. Xcode 27. Native components first (TabView, sheets with detents, ShareLink, PhotosPicker, materials). Do not build replacements for system chrome.
+- Small MVVM with `@Observable`.
+- Globe: **RealityKit** sphere wearing a painted texture (`GlobeClearDay`, made from Natural Earth 110m land by `Tools/paint_globe.swift` + `Tools/boost_texture.swift`; the theme textures come from `Tools/make_theme_textures.swift`). Pins and clusters are SwiftUI views placed with `GlobeMath` (same rotation as the 3D ball), so they stay crisp, tappable and VoiceOver-friendly. If you change the texture, check `GlobeMath.textureYawOffset` (Borneo pins must sit on Borneo). List view is the fallback. No deprecated APIs (no SceneKit).
+- Weather pill (top of the globe): `LocalWeatherModel` + `OpenMeteoWeather` (free, no key, CC BY 4.0, credited in About). Replaced the old colour legend.
+- Backend: **Supabase** (Postgres + Storage + anonymous sign-in). Real repository talks to Supabase; **mock mode** (in-memory) runs when `Config.plist` is missing.
+- Tests: Swift Testing in `ClearSkiesTests`. Run with Cmd+U or the command below.
+- No analytics, ads or tracking SDKs. Wrap local storage reads safely.
+
+## Project file
+Xcode 27 plain-text project: `ClearSkies.xcodeproj/project.xcproj`. Folders `ClearSkies/` and `ClearSkiesTests/` are **folder-synced**: any file added there appears in Xcode automatically. Close the project in Xcode before editing `project.xcproj` by hand.
+
+## Structure
+```
+ClearSkies/
+  App/            ClearSkiesApp, RootView (opens straight on the globe; no tab bar until Learn/Frame are ready, they sit in Settings as "coming soon")
+  Features/       Globe (a bubble shows ONE icon for the majority sky condition; tap opens AreaPreviewSheet (zoom button first, fitted summary + "See full information"), then StoryViewer full screen; the orange number = skies you haven't watched, tracked on device by SeenSkies), Post (full screen: CaptureStepView = camera in a polaroid + swipeable sky-tag pill on the photo (HazeSwiper.swift), then City, then optional Details with paper-plane send; Camera/CameraService), Learn, Frame, Themes (4 themes: Clear Day, Haze, Night, Golden Hour; ThemeStore remembers the choice; Night turns the app dark), Settings
+  Core/
+    Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, AppEnvironment
+    Models/       Sky, City, HazeLevel
+    DesignSystem/ Colors, Typography, Spacing, CSButton styles, Glass (glass/frozen), CountryFlag, OrangiView, Chips, SceneBackground, DesignSystemPreview
+    Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering)
+  Resources/      Config.example.plist, Localizable.xcstrings
+  Assets.xcassets colour sets (light+dark), Orangi poses, Flags/ (248 circle flags as SVG)
+ClearSkiesTests/
+Tools/            scripts that made the globe texture (run with `swift Tools/paint_globe.swift <geojson> <out.png>`)
+supabase/         migration.sql, README.md
+```
+
+## Commands
+```bash
+# Build for the simulator (iPhone 17)
+xcodebuild -project ClearSkies.xcodeproj -scheme ClearSkies -destination 'platform=iOS Simulator,name=iPhone 17' build
+# Run tests
+xcodebuild test -project ClearSkies.xcodeproj -scheme ClearSkies -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
+
+## Design system (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
+- Brand system page `4:54`, Orangi page `0:1`, Orangi poses `22:511`, country flags `12:331`.
+- Colours live in `Assets.xcassets` as colour sets named after Figma variables (`SemanticPrimary`, `PaletteSky400`...). Use `.csPrimary`, `.csInk`, `CSPalette.sky400`. **Dark values are proposals** (Figma has light only). Red sky `#C0392B` is a proposal.
+- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. No handwritten font (brand system is SF Pro Rounded only).
+- Shapes: pill for anything you tap, 28 for cards, 16 for inputs.
+- Buttons: `CSButtonStyle` (primary, secondary, outline, text, leaf, ember), `CSFloatingButtonStyle` (solid orange, soft shadow, **no gradients**), `CSGlassButtonStyle`, `CSIconButtonStyle`.
+- Surfaces: `csGlass` (native Liquid Glass on iOS 26+, material before) and `csFrozen` (icy look). Use sparingly.
+- Orangi: `OrangiView(pose:mood:height:)`. Poses come from the Figma sheet and are used **as drawn**. Never redraw, recolour, crop or replace Orangi. Emotions come from animation only (sway, bounce, cough shake, hands up and down).
+- Flags: `CountryFlag(code:)` uses `flag-xx` SVGs from the Figma flag page; emoji only if missing. Palestine is `PS`.
+
+## Globe performance notes
+- Zoom: +/− buttons in the corner, double-tap, pinch (0.6–3×). Tapping a bubble of several places zooms in two gentle steps, then opens the preview. Keep decoration views (shading, shadow) from changing the globe's layout size: an oversized child once pushed the whole ball off-centre.
+- Pins live in their own view (`PinsLayer`) so the ~30 updates a second only redraw pins, not the 3D view. No endless pin animations. Gestures sit on the whole globe (a drag that starts on a pin still turns it). Judge smoothness in a **Release** build or on a real phone: Debug builds (Xcode's default Run) are much slower.
+
+## Rules from the brief
+- **Accessibility:** VoiceOver labels everywhere, Dynamic Type, 44pt minimum tap targets, WCAG AA contrast, Reduce Motion respected (no auto-spin, no big transitions), globe has an accessible list alternative.
+- **Motion:** springy, short, purposeful. Subtle haptics (`sensoryFeedback`) on key taps.
+- **Privacy:** CITY LEVEL ONLY. Store the city centre, never an address. Device location is used ONLY after a tap on "Use my location" (weather pill or Post city step): one lookup, snapped on device to the nearest bundled city (`CityLocator`), coordinates thrown away. The remembered `homeCity` is a city, not a position. Open-Meteo receives only that city's centre point (rounded). Photos are resized (max 1600px long side) and re-encoded on device so EXIF/GPS is removed. No faces or personal info.
+- **Security:** Row Level Security on every table. Public reads only approved rows. Signed-in (anonymous) users insert skies only as `pending` with their own `author_id`, and insert reports. No updates or deletes from the app. Never put the service-role key in the app. Rate limits in the database.
+- **App Review 1.2 (user-generated content):** posts reviewed before they appear; Report and Block on every post (blocked ids stored on device); terms accepted on first post; support email in About; report handling documented in MODERATION.md.
+- **Content:** do not invent statistics, quotes, URLs or medical claims. Plain language from well-known public-health advice, a Sources section per article, `TODO` markers where the owner must verify. List every TODO in `TODO.md`. Sensitive topics (government, companies, named people): factual and sourced, no accusations.
+- **Credits:** circle-flags (MIT), Natural Earth (public domain), GeoNames (CC BY 4.0), app built by Mayya, Orangi artwork by Lulu (Orangi's illustrator). The Haze Frame credit to Anies Baswedan is HIDDEN for now (commented out in AboutView); do not show it until Mayya says so, and never use his picture or artwork.
+- Put all user-facing text in the String Catalog (`Localizable.xcstrings`) so Bahasa Indonesia is easy later.
+- Do not build (backlog): petitions, live fire hotspots, Bahasa Indonesia, "official source" posts, accounts/reactions/comments/push/widget, iPad/Android/web.
+
+## Order of work
+1 plan, 2 design system, 3 app shell + config + migration + mock mode, 4 Post your sky, 5 Globe, 6 Report/Block/terms/MODERATION.md, 7 Learn + Themes, 8 Haze Frame, 9 polish. Pause for review after steps 2, 5 and 7.
+
+## Secrets
+`ClearSkies/Resources/Config.plist` (git-ignored) holds `SupabaseURL` and `SupabaseAnonKey` (public anon key only). Copy from `Config.example.plist`.

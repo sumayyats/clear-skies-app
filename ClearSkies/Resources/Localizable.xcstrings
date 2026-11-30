@@ -1,0 +1,720 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "·" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@, selected" : {
+
+    },
+    "%@: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$lld"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld new" : {
+
+    },
+    "%lld new skies here, mostly %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld new skies here, mostly %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld skies look %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld skies look %3$@."
+          }
+        }
+      }
+    },
+    "%lld skies here, mostly %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld skies here, mostly %2$@"
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "99+" : {
+
+    },
+    "A little more?" : {
+
+    },
+    "A warm, playful glow, like the sun going down." : {
+
+    },
+    "About" : {
+
+    },
+    "About Clear Skies" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a haze effect to your own photo and share it. Your photo stays on your phone." : {
+
+    },
+    "Agree and continue" : {
+
+    },
+    "Air quality" : {
+
+    },
+    "Air quality (AQI)" : {
+
+    },
+    "All countries" : {
+
+    },
+    "All optional. Send whenever you're ready." : {
+
+    },
+    "AQI %lld · %@. Average of %lld posts that shared a number." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AQI %1$lld · %2$@. Average of %3$lld posts that shared a number."
+          }
+        }
+      }
+    },
+    "AQI %lld · %@. From 1 post that shared a number." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AQI %1$lld · %2$@. From 1 post that shared a number."
+          }
+        }
+      }
+    },
+    "Artwork by Lulu." : {
+
+    },
+    "Back" : {
+
+    },
+    "Be kind. No faces or personal info." : {
+
+    },
+    "Be the first to post your sky." : {
+
+    },
+    "Before you post" : {
+
+    },
+    "Block" : {
+
+    },
+    "Block this person" : {
+
+    },
+    "Built by Mayya." : {
+
+    },
+    "Camera access is off." : {
+
+    },
+    "Camera view" : {
+
+    },
+    "Can't see the buildings across the street. Schools closed today." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Check the air quality before you head out" : {
+
+    },
+    "Checked first" : {
+
+    },
+    "Choose from your photos" : {
+
+    },
+    "circle-flags, MIT licence." : {
+
+    },
+    "City level only" : {
+
+    },
+    "City level only, we never ask for your address." : {
+
+    },
+    "City level only. We never save where you are exactly." : {
+
+    },
+    "City names" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear Day" : {
+
+    },
+    "Clear Day in light mode, Night in dark mode. It follows your phone's setting." : {
+
+    },
+    "Clear search" : {
+
+    },
+    "Clear skies" : {
+
+    },
+    "Clear Skies" : {
+
+    },
+    "Clear Skies is a kind, shared space. A few simple rules keep it that way." : {
+
+    },
+    "Clear Skies is a small awareness app about forest fires and haze. It starts with Indonesia (Kalimantan, Sumatera and Papua) and the neighbouring countries affected, and reaches out to forest burning across the globe. People post a picture of the sky where they are, and everyone can see those skies on the globe." : {
+
+    },
+    "Close" : {
+
+    },
+    "Cloudy" : {
+
+    },
+    "Coming soon" : {
+
+    },
+    "Community report · 2 hours ago" : {
+
+    },
+    "Contact and legal" : {
+
+    },
+    "Couldn't find you. Try again" : {
+
+    },
+    "Couldn't find your location" : {
+
+    },
+    "Country" : {
+
+    },
+    "Country flags" : {
+
+    },
+    "Credits" : {
+
+    },
+    "Deep and calm, with the pins glowing softly." : {
+
+    },
+    "Design system preview" : {
+
+    },
+    "Disabled" : {
+
+    },
+    "Done" : {
+
+    },
+    "Every post is looked at before it appears on the globe." : {
+
+    },
+    "Filter skies" : {
+
+    },
+    "Finding your city" : {
+
+    },
+    "Finding your city…" : {
+
+    },
+    "Finds your nearest city. Your exact position is never saved." : {
+
+    },
+    "Flash off" : {
+
+    },
+    "Flash on" : {
+
+    },
+    "Flies the globe to the city you pick" : {
+
+    },
+    "For example 150" : {
+
+    },
+    "Frame" : {
+
+    },
+    "Frosted blur, an icy rim and tiny crystals." : {
+
+    },
+    "Frozen card" : {
+
+    },
+    "GeoNames, CC BY 4.0." : {
+
+    },
+    "Glass" : {
+
+    },
+    "Globe of posted skies" : {
+
+    },
+    "Golden Hour" : {
+
+    },
+    "Grey and orange, the globe seen through smoke." : {
+
+    },
+    "Haze" : {
+
+    },
+    "Haze Frame" : {
+
+    },
+    "Hazy" : {
+
+    },
+    "Heavy haze" : {
+
+    },
+    "Hide everything from this person?" : {
+
+    },
+    "Home city" : {
+
+    },
+    "How does the sky look" : {
+
+    },
+    "How does the sky look?" : {
+
+    },
+    "I agree to the terms and will follow these rules." : {
+
+    },
+    "I shared the sky where I am on Clear Skies." : {
+
+    },
+    "Keep windows closed, run an air purifier if you have one, and wear a well-fitted N95 mask outside." : {
+
+    },
+    "Land shapes" : {
+
+    },
+    "Latest %@" : {
+
+    },
+    "Latest note" : {
+
+    },
+    "Learn" : {
+
+    },
+    "List view" : {
+
+    },
+    "Location is off" : {
+
+    },
+    "Location is off for Clear Skies. You can turn it on in Settings, or search for your city instead." : {
+
+    },
+    "Location is off. Open Settings" : {
+
+    },
+    "Make your frame" : {
+
+    },
+    "Match my phone" : {
+
+    },
+    "Match my phone, selected" : {
+
+    },
+    "More options" : {
+
+    },
+    "Natural Earth, public domain." : {
+
+    },
+    "Next" : {
+
+    },
+    "Next sky" : {
+
+    },
+    "Night" : {
+
+    },
+    "No air quality numbers shared here yet." : {
+
+    },
+    "No camera here. Choose a photo instead." : {
+
+    },
+    "No city found. Try a bigger city nearby." : {
+
+    },
+    "No city near you yet" : {
+
+    },
+    "No city near you yet. Search" : {
+
+    },
+    "No photo yet" : {
+
+    },
+    "No skies here yet" : {
+
+    },
+    "Not now" : {
+
+    },
+    "Note" : {
+
+    },
+    "OK" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Open-Meteo.com, CC BY 4.0." : {
+
+    },
+    "Opens a preview" : {
+
+    },
+    "Opens city search" : {
+
+    },
+    "Opens Settings" : {
+
+    },
+    "Opens the stories" : {
+
+    },
+    "Opens this sky" : {
+
+    },
+    "Orangi" : {
+
+    },
+    "Orangi the orangutan" : {
+
+    },
+    "Orangi the orangutan, waving" : {
+
+    },
+    "Palangka Raya, Indonesia" : {
+
+    },
+    "Pekanbaru, Riau" : {
+
+    },
+    "Photos you use in Frame stay on your phone." : {
+
+    },
+    "Plant a tree" : {
+
+    },
+    "Post a photo of the sky. No faces, no personal information." : {
+
+    },
+    "Post your sky" : {
+
+    },
+    "Posted %@" : {
+
+    },
+    "Posted 2 hours ago from Palangka Raya" : {
+
+    },
+    "Previous sky" : {
+
+    },
+    "Privacy policy" : {
+
+    },
+    "Rainy" : {
+
+    },
+    "Read more" : {
+
+    },
+    "Red sky" : {
+
+    },
+    "Report" : {
+
+    },
+    "Report a fire" : {
+
+    },
+    "Report a problem or say hello" : {
+
+    },
+    "Report and block" : {
+
+    },
+    "Reset filters" : {
+
+    },
+    "Retake" : {
+
+    },
+    "Sample" : {
+
+    },
+    "Search a city" : {
+
+    },
+    "Search your city" : {
+
+    },
+    "See full information" : {
+
+    },
+    "Select" : {
+
+    },
+    "Select %@" : {
+
+    },
+    "Select match my phone" : {
+
+    },
+    "Selected" : {
+
+    },
+    "Send" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Settings and about" : {
+
+    },
+    "Share" : {
+
+    },
+    "Share Clear Skies" : {
+
+    },
+    "Share update" : {
+
+    },
+    "Show globe" : {
+
+    },
+    "Show list" : {
+
+    },
+    "Show us your sky" : {
+
+    },
+    "Shows your city on the globe" : {
+
+    },
+    "Sign" : {
+
+    },
+    "Skies only" : {
+
+    },
+    "Sky conditions" : {
+
+    },
+    "Sky!" : {
+
+    },
+    "Soft blue and green. The sky as we hope to see it." : {
+
+    },
+    "Something went wrong" : {
+
+    },
+    "Stay safe in the haze. Your sky will appear on the globe once it has been checked." : {
+
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Swipe the photo to change the sky tag" : {
+
+    },
+    "Swipe up or down to change" : {
+
+    },
+    "Switch camera" : {
+
+    },
+    "Tags" : {
+
+    },
+    "Take photo" : {
+
+    },
+    "Terms of use" : {
+
+    },
+    "Thank you for sharing" : {
+
+    },
+    "Thank you!" : {
+
+    },
+    "The haze is back" : {
+
+    },
+    "The project" : {
+
+    },
+    "Themes" : {
+
+    },
+    "This sky looks %@." : {
+
+    },
+    "Time" : {
+
+    },
+    "Tries again" : {
+
+    },
+    "Try a longer time or another country." : {
+
+    },
+    "Type a city to fly the globe there, then tap the area to see its skies." : {
+
+    },
+    "Type a city to fly the globe there." : {
+
+    },
+    "Use a number from 0 to 1000." : {
+
+    },
+    "Use my location" : {
+
+    },
+    "Version %@" : {
+
+    },
+    "Watch %lld skies" : {
+
+    },
+    "Watch this sky" : {
+
+    },
+    "We couldn't find a listed city near you. Try searching for a bigger city nearby." : {
+
+    },
+    "We couldn't find your location. Try again, or search for your city." : {
+
+    },
+    "We never ask for your exact location and never store an address. There are no ads, no tracking and no analytics." : {
+
+    },
+    "We only keep the city you pick, never your exact location." : {
+
+    },
+    "Weather" : {
+
+    },
+    "What do you see or smell?" : {
+
+    },
+    "What to do in haze, how to prevent it, and a little game with Orangi." : {
+
+    },
+    "What to do when the air turns grey" : {
+
+    },
+    "When you post a sky, we collect the photo and the city you choose. They are checked first, then shown to others on the globe." : {
+
+    },
+    "Where are you?" : {
+
+    },
+    "Why are you reporting this?" : {
+
+    },
+    "You can report any post, or block a person, from the \"...\" menu." : {
+
+    },
+    "You won't see their skies on this phone. They won't be told." : {
+
+    },
+    "Your city" : {
+
+    },
+    "Your data and privacy" : {
+
+    },
+    "Your sky goes here" : {
+
+    },
+    "Your sky photo" : {
+
+    },
+    "Your sky will appear on the globe once it has been checked." : {
+
+    },
+    "Zoom in" : {
+
+    },
+    "Zoom out" : {
+
+    }
+  },
+  "version" : "1.0"
+}

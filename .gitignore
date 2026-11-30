@@ -1,0 +1,12 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+.DS_Store
+*.xcuserstate
+
+# Local keys: never commit. Copy Config.example.plist to Config.plist and fill it in.
+ClearSkies/Resources/Config.plist
+
+# Claude Code local settings
+.claude/settings.local.json

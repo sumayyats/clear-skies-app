@@ -1,0 +1,499 @@
+[
+ {
+  "name": "Jakarta",
+  "region": "Jakarta",
+  "countryCode": "ID",
+  "lat": -6.2088,
+  "lng": 106.8456
+ },
+ {
+  "name": "Palangka Raya",
+  "region": "Central Kalimantan",
+  "countryCode": "ID",
+  "lat": -2.2096,
+  "lng": 113.9136
+ },
+ {
+  "name": "Sampit",
+  "region": "Central Kalimantan",
+  "countryCode": "ID",
+  "lat": -2.5333,
+  "lng": 112.95
+ },
+ {
+  "name": "Pontianak",
+  "region": "West Kalimantan",
+  "countryCode": "ID",
+  "lat": -0.0263,
+  "lng": 109.3425
+ },
+ {
+  "name": "Ketapang",
+  "region": "West Kalimantan",
+  "countryCode": "ID",
+  "lat": -1.85,
+  "lng": 109.9833
+ },
+ {
+  "name": "Banjarmasin",
+  "region": "South Kalimantan",
+  "countryCode": "ID",
+  "lat": -3.3186,
+  "lng": 114.5944
+ },
+ {
+  "name": "Samarinda",
+  "region": "East Kalimantan",
+  "countryCode": "ID",
+  "lat": -0.5022,
+  "lng": 117.1536
+ },
+ {
+  "name": "Balikpapan",
+  "region": "East Kalimantan",
+  "countryCode": "ID",
+  "lat": -1.2379,
+  "lng": 116.8529
+ },
+ {
+  "name": "Tarakan",
+  "region": "North Kalimantan",
+  "countryCode": "ID",
+  "lat": 3.3,
+  "lng": 117.6333
+ },
+ {
+  "name": "Pekanbaru",
+  "region": "Riau",
+  "countryCode": "ID",
+  "lat": 0.5071,
+  "lng": 101.4478
+ },
+ {
+  "name": "Dumai",
+  "region": "Riau",
+  "countryCode": "ID",
+  "lat": 1.6667,
+  "lng": 101.45
+ },
+ {
+  "name": "Jambi",
+  "region": "Jambi",
+  "countryCode": "ID",
+  "lat": -1.6101,
+  "lng": 103.6131
+ },
+ {
+  "name": "Palembang",
+  "region": "South Sumatra",
+  "countryCode": "ID",
+  "lat": -2.9761,
+  "lng": 104.7754
+ },
+ {
+  "name": "Medan",
+  "region": "North Sumatra",
+  "countryCode": "ID",
+  "lat": 3.5952,
+  "lng": 98.6722
+ },
+ {
+  "name": "Padang",
+  "region": "West Sumatra",
+  "countryCode": "ID",
+  "lat": -0.9471,
+  "lng": 100.4172
+ },
+ {
+  "name": "Bengkulu",
+  "region": "Bengkulu",
+  "countryCode": "ID",
+  "lat": -3.8004,
+  "lng": 102.2655
+ },
+ {
+  "name": "Bandar Lampung",
+  "region": "Lampung",
+  "countryCode": "ID",
+  "lat": -5.3971,
+  "lng": 105.2668
+ },
+ {
+  "name": "Banda Aceh",
+  "region": "Aceh",
+  "countryCode": "ID",
+  "lat": 5.5483,
+  "lng": 95.3238
+ },
+ {
+  "name": "Jayapura",
+  "region": "Papua",
+  "countryCode": "ID",
+  "lat": -2.5337,
+  "lng": 140.7181
+ },
+ {
+  "name": "Merauke",
+  "region": "South Papua",
+  "countryCode": "ID",
+  "lat": -8.4932,
+  "lng": 140.4018
+ },
+ {
+  "name": "Manokwari",
+  "region": "West Papua",
+  "countryCode": "ID",
+  "lat": -0.8615,
+  "lng": 134.062
+ },
+ {
+  "name": "Sorong",
+  "region": "Southwest Papua",
+  "countryCode": "ID",
+  "lat": -0.8762,
+  "lng": 131.2558
+ },
+ {
+  "name": "Surabaya",
+  "region": "East Java",
+  "countryCode": "ID",
+  "lat": -7.2575,
+  "lng": 112.7521
+ },
+ {
+  "name": "Bandung",
+  "region": "West Java",
+  "countryCode": "ID",
+  "lat": -6.9175,
+  "lng": 107.6191
+ },
+ {
+  "name": "Semarang",
+  "region": "Central Java",
+  "countryCode": "ID",
+  "lat": -6.9667,
+  "lng": 110.4167
+ },
+ {
+  "name": "Yogyakarta",
+  "region": "Yogyakarta",
+  "countryCode": "ID",
+  "lat": -7.7956,
+  "lng": 110.3695
+ },
+ {
+  "name": "Denpasar",
+  "region": "Bali",
+  "countryCode": "ID",
+  "lat": -8.6705,
+  "lng": 115.2126
+ },
+ {
+  "name": "Makassar",
+  "region": "South Sulawesi",
+  "countryCode": "ID",
+  "lat": -5.1477,
+  "lng": 119.4327
+ },
+ {
+  "name": "Manado",
+  "region": "North Sulawesi",
+  "countryCode": "ID",
+  "lat": 1.4748,
+  "lng": 124.8421
+ },
+ {
+  "name": "Kuala Lumpur",
+  "region": "Kuala Lumpur",
+  "countryCode": "MY",
+  "lat": 3.139,
+  "lng": 101.6869
+ },
+ {
+  "name": "Kuching",
+  "region": "Sarawak",
+  "countryCode": "MY",
+  "lat": 1.5535,
+  "lng": 110.3593
+ },
+ {
+  "name": "Miri",
+  "region": "Sarawak",
+  "countryCode": "MY",
+  "lat": 4.3995,
+  "lng": 113.9914
+ },
+ {
+  "name": "Sibu",
+  "region": "Sarawak",
+  "countryCode": "MY",
+  "lat": 2.2873,
+  "lng": 111.8305
+ },
+ {
+  "name": "Kota Kinabalu",
+  "region": "Sabah",
+  "countryCode": "MY",
+  "lat": 5.9804,
+  "lng": 116.0735
+ },
+ {
+  "name": "Johor Bahru",
+  "region": "Johor",
+  "countryCode": "MY",
+  "lat": 1.4927,
+  "lng": 103.7414
+ },
+ {
+  "name": "George Town",
+  "region": "Penang",
+  "countryCode": "MY",
+  "lat": 5.4141,
+  "lng": 100.3288
+ },
+ {
+  "name": "Ipoh",
+  "region": "Perak",
+  "countryCode": "MY",
+  "lat": 4.5975,
+  "lng": 101.0901
+ },
+ {
+  "name": "Singapore",
+  "region": null,
+  "countryCode": "SG",
+  "lat": 1.3521,
+  "lng": 103.8198
+ },
+ {
+  "name": "Bandar Seri Begawan",
+  "region": "Brunei-Muara",
+  "countryCode": "BN",
+  "lat": 4.9031,
+  "lng": 114.9398
+ },
+ {
+  "name": "Bangkok",
+  "region": "Bangkok",
+  "countryCode": "TH",
+  "lat": 13.7563,
+  "lng": 100.5018
+ },
+ {
+  "name": "Chiang Mai",
+  "region": "Chiang Mai",
+  "countryCode": "TH",
+  "lat": 18.7883,
+  "lng": 98.9853
+ },
+ {
+  "name": "Hat Yai",
+  "region": "Songkhla",
+  "countryCode": "TH",
+  "lat": 7.0084,
+  "lng": 100.4767
+ },
+ {
+  "name": "Manila",
+  "region": "Metro Manila",
+  "countryCode": "PH",
+  "lat": 14.5995,
+  "lng": 120.9842
+ },
+ {
+  "name": "Hanoi",
+  "region": null,
+  "countryCode": "VN",
+  "lat": 21.0278,
+  "lng": 105.8342
+ },
+ {
+  "name": "Ho Chi Minh City",
+  "region": null,
+  "countryCode": "VN",
+  "lat": 10.8231,
+  "lng": 106.6297
+ },
+ {
+  "name": "Dili",
+  "region": null,
+  "countryCode": "TL",
+  "lat": -8.5569,
+  "lng": 125.5603
+ },
+ {
+  "name": "Port Moresby",
+  "region": null,
+  "countryCode": "PG",
+  "lat": -9.4438,
+  "lng": 147.1803
+ },
+ {
+  "name": "Sydney",
+  "region": "New South Wales",
+  "countryCode": "AU",
+  "lat": -33.8688,
+  "lng": 151.2093
+ },
+ {
+  "name": "Los Angeles",
+  "region": "California",
+  "countryCode": "US",
+  "lat": 34.0522,
+  "lng": -118.2437
+ },
+ {
+  "name": "Vancouver",
+  "region": "British Columbia",
+  "countryCode": "CA",
+  "lat": 49.2827,
+  "lng": -123.1207
+ },
+ {
+  "name": "Manaus",
+  "region": "Amazonas",
+  "countryCode": "BR",
+  "lat": -3.119,
+  "lng": -60.0217
+ },
+ {
+  "name": "Porto Velho",
+  "region": "Rondônia",
+  "countryCode": "BR",
+  "lat": -8.7612,
+  "lng": -63.9004
+ },
+ {
+  "name": "Athens",
+  "region": "Attica",
+  "countryCode": "GR",
+  "lat": 37.9838,
+  "lng": 23.7275
+ },
+ {
+  "name": "Lisbon",
+  "region": null,
+  "countryCode": "PT",
+  "lat": 38.7223,
+  "lng": -9.1393
+ },
+ {
+  "name": "Yakutsk",
+  "region": "Sakha",
+  "countryCode": "RU",
+  "lat": 62.0355,
+  "lng": 129.6755
+ },
+ {
+  "name": "Ramallah",
+  "region": null,
+  "countryCode": "PS",
+  "lat": 31.9038,
+  "lng": 35.2034
+ },
+ {
+  "name": "London",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 51.5074,
+  "lng": -0.1278
+ },
+ {
+  "name": "Manchester",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 53.4808,
+  "lng": -2.2426
+ },
+ {
+  "name": "Birmingham",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 52.4862,
+  "lng": -1.8904
+ },
+ {
+  "name": "Liverpool",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 53.4084,
+  "lng": -2.9916
+ },
+ {
+  "name": "Leeds",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 53.8008,
+  "lng": -1.5491
+ },
+ {
+  "name": "Bristol",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 51.4545,
+  "lng": -2.5879
+ },
+ {
+  "name": "Newcastle upon Tyne",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 54.9783,
+  "lng": -1.6178
+ },
+ {
+  "name": "Sheffield",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 53.3811,
+  "lng": -1.4701
+ },
+ {
+  "name": "Nottingham",
+  "region": "England",
+  "countryCode": "GB",
+  "lat": 52.9548,
+  "lng": -1.1581
+ },
+ {
+  "name": "Edinburgh",
+  "region": "Scotland",
+  "countryCode": "GB",
+  "lat": 55.9533,
+  "lng": -3.1883
+ },
+ {
+  "name": "Glasgow",
+  "region": "Scotland",
+  "countryCode": "GB",
+  "lat": 55.8642,
+  "lng": -4.2518
+ },
+ {
+  "name": "Aberdeen",
+  "region": "Scotland",
+  "countryCode": "GB",
+  "lat": 57.1497,
+  "lng": -2.0943
+ },
+ {
+  "name": "Cardiff",
+  "region": "Wales",
+  "countryCode": "GB",
+  "lat": 51.4816,
+  "lng": -3.1791
+ },
+ {
+  "name": "Swansea",
+  "region": "Wales",
+  "countryCode": "GB",
+  "lat": 51.6214,
+  "lng": -3.9436
+ },
+ {
+  "name": "Belfast",
+  "region": "Northern Ireland",
+  "countryCode": "GB",
+  "lat": 54.5973,
+  "lng": -5.9301
+ }
+]

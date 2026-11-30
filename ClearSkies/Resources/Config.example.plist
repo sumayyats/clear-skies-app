@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Copy this file to Config.plist (same folder) and fill in your Supabase project values.
+	     Config.plist is git-ignored. Use ONLY the public "anon" key here. Never the service-role key.
+	     If Config.plist is missing or empty, the app runs in MOCK mode with fake in-memory data. -->
+	<key>SupabaseURL</key>
+	<string></string>
+	<key>SupabaseAnonKey</key>
+	<string></string>
+</dict>
+</plist>
