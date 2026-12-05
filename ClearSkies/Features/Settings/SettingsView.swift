@@ -11,14 +11,14 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    row("Learn", systemImage: "book.fill", detail: "Coming soon")
-                    row("Haze Frame", systemImage: "photo.on.rectangle.angled", detail: "Coming soon")
+                    row("Learn", icon: "IconLearn", detail: "Coming soon")
+                    row("Haze Frame", icon: "IconHazeFrame", detail: "Coming soon")
                     NavigationLink {
                         ThemesView()
                     } label: {
-                        Label("Themes", systemImage: "paintpalette.fill")
+                        Label { Text("Themes") } icon: { artwork("IconThemes") }
                     }
-                    row("Home city", systemImage: "house.fill", detail: "Coming soon")
+                    row("Home city", icon: "IconHome", detail: "Coming soon")
                 }
 
                 Section {
@@ -56,9 +56,18 @@ struct SettingsView: View {
         .presentationDetents([.large])
     }
 
-    private func row(_ title: LocalizedStringKey, systemImage: String, detail: LocalizedStringKey) -> some View {
+    /// One of Mayya's painted icons (in Assets.xcassets), shown at a fixed size.
+    private func artwork(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 32, height: 32)
+            .accessibilityHidden(true)
+    }
+
+    private func row(_ title: LocalizedStringKey, icon: String, detail: LocalizedStringKey) -> some View {
         HStack {
-            Label(title, systemImage: systemImage)
+            Label { Text(title) } icon: { artwork(icon) }
             Spacer()
             Text(detail)
                 .font(.csCaption)

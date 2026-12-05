@@ -15,6 +15,8 @@ final class CameraService: NSObject {
     var status: Status = .starting
     var flashOn = false
     private(set) var hasFlash = false
+    /// True only in the iOS Simulator, which has no camera. We show a sample sky instead.
+    private(set) var isSimulated = false
     private(set) var position: AVCaptureDevice.Position = .back
 
     // AVFoundation objects are used from the background camera queue.
@@ -25,6 +27,15 @@ final class CameraService: NSObject {
     private var pending: CheckedContinuation<Data, Error>?
 
     func start() async {
+        #if targetEnvironment(simulator)
+        // The Simulator usually has no camera. Pretend we have one so the shutter works.
+        // (If your Xcode shares the Mac camera with the Simulator, the real path below is used.)
+        if AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) == nil {
+            isSimulated = true
+            status = .running
+            return
+        }
+        #endif
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: break
         case .notDetermined:
@@ -35,7 +46,16 @@ final class CameraService: NSObject {
         }
 
         if input == nil {
-            guard useCamera(at: .back) else { status = .unavailable; return }
+            guard useCamera(at: .back) else {
+                #if targetEnvironment(simulator)
+                isSimulated = true      // the Simulator has no usable camera: use the sample sky
+                status = .running
+                return
+                #else
+                status = .unavailable
+                return
+                #endif
+            }
             session.beginConfiguration()
             session.sessionPreset = .photo
             if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
@@ -54,6 +74,7 @@ final class CameraService: NSObject {
 
     /// Switch between the back and the front camera.
     func flip() {
+        guard !isSimulated else { return }
         _ = useCamera(at: position == .back ? .front : .back)
     }
 
@@ -78,6 +99,7 @@ final class CameraService: NSObject {
 
     /// Takes a photo. Waits until the camera hands the picture back.
     func capture() async throws -> Data {
+        if isSimulated, let data = Self.sampleSkyPhoto() { return data }
         let settings = AVCapturePhotoSettings()
         if flashOn && photoOutput.supportedFlashModes.contains(.on) { settings.flashMode = .on }
         return try await withCheckedThrowingContinuation { continuation in
@@ -85,6 +107,24 @@ final class CameraService: NSObject {
             let output = photoOutput
             queue.async { output.capturePhoto(with: settings, delegate: self) }
         }
+    }
+
+    /// A pretend sky photo for the Simulator: a soft hazy gradient with a sun.
+    static func sampleSkyPhoto() -> Data? {
+        let size = CGSize(width: 1200, height: 1600)
+        let image = UIGraphicsImageRenderer(size: size).image { ctx in
+            let colors = [UIColor(red: 0.98, green: 0.72, blue: 0.45, alpha: 1).cgColor,
+                          UIColor(red: 0.80, green: 0.80, blue: 0.82, alpha: 1).cgColor,
+                          UIColor(red: 0.55, green: 0.70, blue: 0.85, alpha: 1).cgColor]
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                         colors: colors as CFArray, locations: [0, 0.5, 1]) {
+                ctx.cgContext.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size.height),
+                                                 end: .zero, options: [])
+            }
+            UIColor.white.withAlphaComponent(0.7).setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 780, y: 360, width: 200, height: 200))
+        }
+        return image.jpegData(compressionQuality: 0.9)
     }
 
     fileprivate func finish(_ result: Result<Data, Error>) {

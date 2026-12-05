@@ -106,7 +106,12 @@ struct CaptureStepView: View {
                             .hazeTagOverlay($model.haze)   // swipe the photo to change the sky tag
                     } else {
                     switch camera.status {
-                    case .running: CameraPreview(session: camera.session)
+                    case .running:
+                        if camera.isSimulated {
+                            simulatorViewfinder
+                        } else {
+                            CameraPreview(session: camera.session)
+                        }
                     case .starting: ProgressView().tint(.white)
                     case .denied: cameraMessage("Camera access is off.", showSettings: true)
                     case .unavailable: cameraMessage("No camera here. Choose a photo instead.", showSettings: false)
@@ -131,6 +136,20 @@ struct CaptureStepView: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(hasPhoto ? "Your sky photo" : "Camera view")
+    }
+
+    /// Stand-in viewfinder for the Simulator (it has no camera).
+    private var simulatorViewfinder: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.55, green: 0.70, blue: 0.85),
+                                    Color(red: 0.80, green: 0.80, blue: 0.82),
+                                    Color(red: 0.98, green: 0.72, blue: 0.45)],
+                           startPoint: .top, endPoint: .bottom)
+            Text("Simulator camera\nTap the shutter for a sample sky")
+                .font(.csCaption)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white)
+        }
     }
 
     private func cameraMessage(_ text: LocalizedStringKey, showSettings: Bool) -> some View {

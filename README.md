@@ -1,8 +1,8 @@
 # Clear Skies
 
-An iPhone app that raises awareness about forest fires and haze, starting with Indonesia (Kalimantan, Sumatera and Papua) and neighbouring countries, then forest burning worldwide.
+Clear Skies is an iPhone app for sharing photos of the sky and seeing what it looks like where others are. Post a photo from your city, explore skies from around the world on an interactive globe, and tap a place to see its skies as photo stories.
 
-People post a picture of the sky where they are, and everyone sees those skies on an interactive 3D globe. Tap an area to watch its skies like stories. The mascot is **Orangi**, an orangutan, and the tone is warm, calm and factual.
+From everyday weather to wildfire haze, Clear Skies invites you to notice how skies change and see the world through someone else's eyes. The project began with a focus on raising awareness of forest fires and haze in Indonesia. Orangi the orangutan is the app's mascot.
 
 > Part of the Clear Skies Project. The sister project, the card game "Orangi's Clear Skies", lives in a separate repository.
 
