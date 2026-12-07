@@ -192,6 +192,13 @@ struct StoryViewer: View {
                 }
                 .font(.csCaption)
                 .foregroundStyle(.white.opacity(0.85))
+                // "About 120 km from Kuching", only when you've set a home city.
+                if let away = SkyText.distanceFromHome(sky, home: env.homeCity.city) {
+                    Text(away)
+                        .font(.csCaption)
+                        .foregroundStyle(.white.opacity(0.85))
+                        .lineLimit(1)
+                }
             }
             .foregroundStyle(.white)
             Spacer(minLength: 0)

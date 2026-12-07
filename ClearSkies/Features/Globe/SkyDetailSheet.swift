@@ -80,6 +80,11 @@ struct SkyDetailSheet: View {
                 Text([sky.region, CountryFlag.name(for: sky.countryCode)].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", "))
                     .font(.csCaption)
                     .foregroundStyle(Color.csInkMuted)
+                if let away = SkyText.distanceFromHome(sky, home: env.homeCity.city) {
+                    Label(away, systemImage: "house.fill")
+                        .font(.csCaption)
+                        .foregroundStyle(Color.csInkMuted)
+                }
                 HStack(spacing: 8) {
                     HazeChip(level: sky.hazeLevel)
                     Text("Posted \(SkyText.postedAgo(sky.createdAt))")

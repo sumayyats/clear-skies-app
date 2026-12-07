@@ -39,7 +39,8 @@
 - [ ] **Camera**: the live viewfinder and taking a photo can only be tested on a real iPhone (the simulator has no camera).
 - [ ] Posting and reporting to Supabase are written but untested until your Supabase project and `Config.plist` exist.
 - [ ] Globe: test on a real older iPhone for smoothness (simulator looks smooth).
-- [ ] Home city setting in Settings (used for the optional "km away" line).
+- [x] Home city setting in Settings (used for the weather pill and the "km away" line on each sky).
+- [ ] **Home city distance unit:** the "About 120 km from Kuching" line always says km. Check you are happy with that (US visitors would see km too).
 
 ## Location and weather (added for "Use my location")
 - [ ] **Open-Meteo licence:** the free service is for NON-commercial use and needs the credit (already in About). If Clear Skies ever earns money, get their paid plan or switch provider.
