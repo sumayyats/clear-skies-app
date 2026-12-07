@@ -2,7 +2,7 @@ import SwiftUI
 
 // HOME SCREEN: the globe of posted skies on a soft background, with almost no other UI.
 //  - Top: tiny title and settings (glass). Bottom bar: search and the filter. Corner: zoom buttons and the list/globe toggle.
-//  - Under it: a pill with the weather in YOUR city (tap "Use my location" once to allow).
+//  - Under it: a pill with the weather in YOUR home city (tap "Use my location" once, or pick one in Settings).
 //  - Bottom: the floating "Post your sky" button.
 // Tap a pin or bubble to watch its skies as stories. The list view shows the same skies as cards.
 
@@ -21,7 +21,6 @@ struct GlobeScreen: View {
     @State private var showPost = false
     @State private var showTerms = false
     @State private var showSettings = false
-    @State private var local = LocalWeatherModel()   // the weather pill: your city's weather
 
     private var skies: [Sky] { filter.apply(to: allSkies) }
 
@@ -60,7 +59,7 @@ struct GlobeScreen: View {
         .overlay(alignment: .top) {
             VStack(spacing: CSSpace.s) {
                 topBar
-                LocalWeatherPill(model: local,
+                LocalWeatherPill(model: env.localWeather,
                                  onFocus: { focus = GlobeFocus(lat: $0.lat, lng: $0.lng); showList = false },
                                  onSearch: { showSearch = true })
             }
@@ -68,7 +67,7 @@ struct GlobeScreen: View {
         .overlay(alignment: .bottom) { bottomBar }
         .animation(.easeInOut(duration: 0.25), value: showList)
         .task { await load() }
-        .task { await local.start() }
+        .task { await env.localWeather.start() }
         .onAppear { if voiceOver { showList = true } }   // the list is easier with VoiceOver
         .sheet(item: $selected) { sky in
             SkyDetailSheet(sky: sky) { Task { await load() } }

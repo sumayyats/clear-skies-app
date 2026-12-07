@@ -71,12 +71,7 @@ enum CityLocator {
 extension CitySearch {
     /// The listed city closest to a point, if one is within `maxKm`. (Great-circle distance.)
     func nearest(lat: Double, lng: Double, maxKm: Double) -> City? {
-        func km(_ c: City) -> Double {
-            let r = 6371.0, rad = Double.pi / 180
-            let dLat = (c.lat - lat) * rad, dLng = (c.lng - lng) * rad
-            let a = sin(dLat / 2) * sin(dLat / 2) + cos(lat * rad) * cos(c.lat * rad) * sin(dLng / 2) * sin(dLng / 2)
-            return 2 * r * asin(min(1, sqrt(a)))
-        }
+        func km(_ c: City) -> Double { GeoDistance.km(from: c, toLat: lat, lng: lng) }
         guard let best = cities.min(by: { km($0) < km($1) }), km(best) <= maxKm else { return nil }
         return best
     }

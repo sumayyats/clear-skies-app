@@ -11,14 +11,18 @@ final class AppEnvironment {
     let themes: ThemeStore        // which globe theme is on
     let terms: TermsAcceptance   // whether you've agreed to the community rules
     let seen: SeenSkies          // skies you've already watched (drives the "new" numbers)
+    let homeCity: HomeCityStore  // your home city (Settings > Home city), saved on this phone
+    let localWeather: LocalWeatherModel  // the weather pill, which shows your home city's weather
     let isMockMode: Bool
 
-    init(skies: SkyRepository, blocks: BlockList, seen: SeenSkies = SeenSkies(), terms: TermsAcceptance = TermsAcceptance(), themes: ThemeStore = ThemeStore(), isMockMode: Bool) {
+    init(skies: SkyRepository, blocks: BlockList, seen: SeenSkies = SeenSkies(), terms: TermsAcceptance = TermsAcceptance(), themes: ThemeStore = ThemeStore(), homeCity: HomeCityStore = HomeCityStore(), isMockMode: Bool) {
         self.skies = skies
         self.blocks = blocks
         self.seen = seen
         self.terms = terms
         self.themes = themes
+        self.homeCity = homeCity
+        self.localWeather = LocalWeatherModel(home: homeCity)
         self.isMockMode = isMockMode
     }
 
