@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Settings opens as a sheet from the small gear button on the Globe screen.
-// Learn, Haze Frame, Themes and Home city arrive in later steps (shown here as "coming soon"); About is ready now.
+// Learn and Haze Frame arrive in later steps (shown here as "coming soon"); Themes, Home city and About are ready.
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -18,7 +18,18 @@ struct SettingsView: View {
                     } label: {
                         Label { Text("Themes") } icon: { artwork("IconThemes") }
                     }
-                    row("Home city", icon: "IconHome", detail: "Coming soon")
+                    NavigationLink {
+                        HomeCityView()
+                    } label: {
+                        HStack {
+                            Label { Text("Home city") } icon: { artwork("IconHome") }
+                            Spacer()
+                            // Your city's name, or "Not set".
+                            Text(env.homeCity.city?.name ?? String(localized: "Not set"))
+                                .font(.csCaption)
+                                .foregroundStyle(Color.csInkMuted)
+                        }
+                    }
                 }
 
                 Section {
