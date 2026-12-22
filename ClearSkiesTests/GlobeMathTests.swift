@@ -107,6 +107,8 @@ struct AreaSummaryTests {
     @Test func mostCommonLookWinsAndTiesGoToTheNewest() {
         #expect(AreaSummary(skies: [sky(.clear), sky(.fire), sky(.fire)]).dominant == .fire)
         #expect(AreaSummary(skies: [sky(.clear, hoursAgo: 5), sky(.rain, hoursAgo: 1)]).dominant == .rain)   // tie: newest wins
+        #expect(!AreaSummary(skies: [sky(.clear), sky(.fire)]).hasMajority)               // a tie is not "mostly"
+        #expect(AreaSummary(skies: [sky(.clear), sky(.fire), sky(.fire)]).hasMajority)
     }
 
     @Test func averagesOnlyThePostsThatHaveAnAQI() {

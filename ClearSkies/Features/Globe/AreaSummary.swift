@@ -21,6 +21,9 @@ struct AreaSummary {
 
     var dominantCount: Int { counts[dominant] ?? 0 }
 
+    /// True only when more than half of the skies share one condition, so we never say "mostly" for a tie.
+    var hasMajority: Bool { dominantCount * 2 > skies.count }
+
     var latest: Date? { skies.map(\.createdAt).max() }
 
     /// Average of the air quality numbers people shared (most posts won't have one).

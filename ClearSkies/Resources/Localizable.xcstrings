@@ -33,15 +33,18 @@
     "%lld new" : {
 
     },
-    "%lld new skies here, mostly %@" : {
+    "%lld new skies here, including %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld new skies here, mostly %2$@"
+            "value" : "%1$lld new skies here, including %2$@"
           }
         }
       }
+    },
+    "A mix of %lld sky conditions" : {
+
     },
     "Mostly %@, %lld of %lld skies" : {
       "localizations" : {
@@ -53,12 +56,12 @@
         }
       }
     },
-    "%lld skies here, mostly %@" : {
+    "%lld skies here, including %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld skies here, mostly %2$@"
+            "value" : "%1$lld skies here, including %2$@"
           }
         }
       }

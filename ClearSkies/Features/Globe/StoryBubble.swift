@@ -47,8 +47,8 @@ struct StoryBubble: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(unseen > 0 ? "\(unseen) new skies here, mostly \(dominant.spokenName)"
-                                        : "\(count) skies here, mostly \(dominant.spokenName)")
+        .accessibilityLabel(unseen > 0 ? "\(unseen) new skies here, including \(dominant.spokenName)"
+                                        : "\(count) skies here, including \(dominant.spokenName)")
         .accessibilityHint("Opens a preview")
     }
 

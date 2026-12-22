@@ -136,11 +136,12 @@ struct AreaPreviewSheet: View {
         .accessibilityHint("Opens the stories")
     }
 
-    /// "Mostly Haze, 4 of 10 skies"
+    /// "Mostly Haze, 6 of 10 skies", or "A mix of 3 sky conditions" when none is more than half.
     private var headline: LocalizedStringKey {
-        count == 1
-            ? "Sky: \(summary.dominant.spokenName)"
-            : "Mostly \(summary.dominant.spokenName), \(summary.dominantCount) of \(count) skies"
+        if count == 1 { return "Sky: \(summary.dominant.spokenName)" }
+        return summary.hasMajority
+            ? "Mostly \(summary.dominant.spokenName), \(summary.dominantCount) of \(count) skies"
+            : "A mix of \(summary.counts.count) sky conditions"
     }
 
     // MARK: Medium and large
@@ -177,7 +178,7 @@ struct AreaPreviewSheet: View {
                 .font(.csSubtitle)
                 .foregroundStyle(Color.csInk)
             // Ten conditions: two rows of five.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CSSpace.xs), count: 5), spacing: CSSpace.s) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CSSpace.xs, alignment: .top), count: 5), spacing: CSSpace.s) {
                 ForEach(SkyCondition.allCases) { level in
                     let n = summary.counts[level] ?? 0
                     VStack(spacing: 6) {
@@ -187,7 +188,8 @@ struct AreaPreviewSheet: View {
                         Text(level.title)
                             .font(.system(.caption, design: .rounded, weight: .bold))
                             .foregroundStyle(Color.csInk)
-                            .lineLimit(2).minimumScaleFactor(0.8)   // "Smoke or ash" needs two lines
+                            .lineLimit(2, reservesSpace: true)   // "Smoke or ash" needs two lines; same height for all
+                            .minimumScaleFactor(0.8)
                             .multilineTextAlignment(.center)
                         Text("\(n)")
                             .font(.system(.caption, design: .rounded, weight: .bold))
