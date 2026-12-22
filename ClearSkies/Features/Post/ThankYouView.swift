@@ -4,10 +4,10 @@ import SwiftUI
 // to share the app.
 
 struct ThankYouView: View {
-    var haze: HazeLevel = .clear
+    var haze: SkyCondition = .clear
     var onDone: () -> Void
 
-    /// A blue sky makes Orangi wave hands up and down. Any haze makes Orangi sad.
+    /// A clear sky makes Orangi wave hands up and down.
     private var isClear: Bool { haze == .clear }
 
     var body: some View {
@@ -23,10 +23,11 @@ struct ThankYouView: View {
                     FloatingDecor(systemImage: "cloud.fill", size: 26, color: CSPalette.haze300).offset(x: -110, y: -80)
                     FloatingDecor(systemImage: "cloud.fill", size: 18, color: CSPalette.haze300, delay: 0.7).offset(x: 110, y: -50)
                 }
+                // Orangi reacts to the sky you picked (see SkyCondition.orangiPose).
                 if isClear {
                     OrangiView(pose: .front, mood: .waving, height: 210)
                 } else {
-                    OrangiView(pose: .sad, mood: .hopeful, height: 210)
+                    OrangiView(pose: haze.orangiPose, mood: .hopeful, height: 210)
                 }
             }
 
@@ -42,9 +43,7 @@ struct ThankYouView: View {
                     .font(.csHeadline).csTightHeading()
                     .foregroundStyle(Color.csInk)
                     .accessibilityAddTraits(.isHeader)
-                Text(isClear
-                     ? "Your sky will appear on the globe once it has been checked."
-                     : "Stay safe in the haze. Your sky will appear on the globe once it has been checked.")
+                Text("Your sky will appear on the globe once it has been checked.")
                     .font(.csBody)
                     .foregroundStyle(Color.csInkMuted)
                     .multilineTextAlignment(.center)

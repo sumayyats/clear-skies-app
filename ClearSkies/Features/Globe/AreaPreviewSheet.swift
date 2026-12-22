@@ -136,11 +136,11 @@ struct AreaPreviewSheet: View {
         .accessibilityHint("Opens the stories")
     }
 
-    /// "4 of 10 skies look hazy."
+    /// "Mostly Haze, 4 of 10 skies"
     private var headline: LocalizedStringKey {
         count == 1
-            ? "This sky looks \(summary.dominant.spokenName.lowercased())."
-            : "\(summary.dominantCount) of \(count) skies look \(summary.dominant.spokenName.lowercased())."
+            ? "Sky: \(summary.dominant.spokenName)"
+            : "Mostly \(summary.dominant.spokenName), \(summary.dominantCount) of \(count) skies"
     }
 
     // MARK: Medium and large
@@ -176,19 +176,19 @@ struct AreaPreviewSheet: View {
             Text("Sky conditions")
                 .font(.csSubtitle)
                 .foregroundStyle(Color.csInk)
-            HStack(alignment: .top, spacing: CSSpace.m) {
-                ForEach(HazeLevel.allCases) { level in
+            // Ten conditions: two rows of five.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CSSpace.xs), count: 5), spacing: CSSpace.s) {
+                ForEach(SkyCondition.allCases) { level in
                     let n = summary.counts[level] ?? 0
                     VStack(spacing: 6) {
-                        Image(systemName: level.symbol)
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundStyle(level.color)
-                            .frame(width: 64, height: 64)
+                        ConditionIcon(condition: level, size: 40)
+                            .frame(width: 56, height: 56)
                             .background(level.color.opacity(0.16), in: Circle())
                         Text(level.title)
                             .font(.system(.caption, design: .rounded, weight: .bold))
                             .foregroundStyle(Color.csInk)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(2).minimumScaleFactor(0.8)   // "Smoke or ash" needs two lines
+                            .multilineTextAlignment(.center)
                         Text("\(n)")
                             .font(.system(.caption, design: .rounded, weight: .bold))
                             .foregroundStyle(n > 0 ? Color.csPrimary : Color.csInkMuted)

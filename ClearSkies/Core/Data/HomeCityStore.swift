@@ -24,8 +24,10 @@ final class HomeCityStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         // A missing or broken saved value just means "no home city": it can never crash.
-        city = defaults.data(forKey: cityKey).flatMap { try? JSONDecoder().decode(City.self, from: $0) }
-        isPickedByHand = city != nil && defaults.bool(forKey: byHandKey)
+        // `savedCity` is a plain local copy: Swift doesn't let us read `city` until every property has a value.
+        let savedCity = defaults.data(forKey: cityKey).flatMap { try? JSONDecoder().decode(City.self, from: $0) }
+        city = savedCity
+        isPickedByHand = savedCity != nil && defaults.bool(forKey: byHandKey)
     }
 
     /// Saves a new home city. `byHand` is true when it was chosen in Settings.

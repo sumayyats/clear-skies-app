@@ -71,7 +71,7 @@ final class SupabaseSkyRepository: SkyRepository {
             "lat": draft.city.lat,
             "lng": draft.city.lng,
             "photo_path": path,
-            "haze_level": draft.hazeLevel.rawValue,
+            "condition": draft.condition.rawValue,
             "tags": draft.tags.map(\.rawValue).sorted(),
         ]
         if let region = draft.city.region { body["region"] = region }

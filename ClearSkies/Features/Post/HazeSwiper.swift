@@ -1,19 +1,17 @@
 import SwiftUI
 
 // "How does the sky look?" as a little pill tag sitting ON the photo (bottom centre).
-// Swipe the photo left or right (the tag follows your finger) to flip through Clear, Cloudy, Rainy, Hazy, Heavy haze and Red sky,
+// Swipe the photo left or right (the tag follows your finger) to flip through the ten sky conditions,
 // or tap the pill to go to the next one. It always has a choice (starts on Clear).
 // Small dots under the polaroid show where you are.
 
 /// The pill printed on the photo: icon in a white circle + the name, on a soft tint of the haze colour.
 struct HazeTagPill: View {
-    let level: HazeLevel
+    let level: SkyCondition
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: level.symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(level.color)
+            ConditionIcon(condition: level, size: 26)
             Text(level.title)
                 .font(.system(.subheadline, design: .rounded, weight: .heavy))
                 .foregroundStyle(Color.csInk)
@@ -42,14 +40,14 @@ final class TagDrag {
 /// Adds the tag to the photo. Swipe the photo and the tag FOLLOWS your finger: the next one slides in
 /// as the old one slides out, and when you let go it settles with a little spring (like Locket).
 struct HazeTagOverlay: ViewModifier {
-    @Binding var selection: HazeLevel?
+    @Binding var selection: SkyCondition?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drag = TagDrag()
 
-    private let levels = HazeLevel.allCases
+    private let levels = SkyCondition.allCases
     /// Distance between two tags while sliding.
     static let spacing: CGFloat = 150
-    private var current: HazeLevel { selection ?? .clear }
+    private var current: SkyCondition { selection ?? .clear }
     private var index: Int { levels.firstIndex(of: current) ?? 0 }
 
     func body(content: Content) -> some View {
@@ -92,7 +90,7 @@ struct HazeTagOverlay: ViewModifier {
     }
 }
 
-/// All six tags in a row, placed by one number: how far along the row we are.
+/// All ten tags in a row, placed by one number: how far along the row we are.
 /// The one in the middle is fully visible; neighbours fade and shrink as they slide away.
 private struct HazeTagStack: View {
     var drag: TagDrag
@@ -100,7 +98,7 @@ private struct HazeTagStack: View {
     let reduceMotion: Bool
     let onTap: () -> Void
 
-    private let levels = HazeLevel.allCases
+    private let levels = SkyCondition.allCases
 
     var body: some View {
         let last = Double(levels.count - 1)
@@ -126,18 +124,18 @@ private struct HazeTagStack: View {
 }
 
 extension View {
-    func hazeTagOverlay(_ selection: Binding<HazeLevel?>) -> some View {
+    func hazeTagOverlay(_ selection: Binding<SkyCondition?>) -> some View {
         modifier(HazeTagOverlay(selection: selection))
     }
 }
 
-/// Small dots showing which of the four sky tags is chosen.
+/// Small dots showing which of the ten sky tags is chosen.
 struct HazeDots: View {
-    let selection: HazeLevel?
+    let selection: SkyCondition?
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(HazeLevel.allCases) { level in
+            ForEach(SkyCondition.allCases) { level in
                 let on = (selection ?? .clear) == level
                 Capsule()
                     .fill(on ? level.color : Color.csBorder)

@@ -10,7 +10,7 @@ final class PostSkyModel {
         case capture, city, details, thanks
     }
 
-    static let noteLimit = 200
+    static let noteLimit = 400      // the database allows 400 too (migration_003)
 
     var step: Step = .capture
 
@@ -26,7 +26,7 @@ final class PostSkyModel {
     let search = CitySearch.loadBundled()
 
     // Haze and extras
-    var haze: HazeLevel?
+    var haze: SkyCondition?
     var note = ""
     var tags: Set<SkyTag> = []
     var aqiText = ""
@@ -111,7 +111,7 @@ final class PostSkyModel {
         isSubmitting = true
         defer { isSubmitting = false }
         let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let draft = NewSky(city: city, hazeLevel: haze,
+        let draft = NewSky(city: city, condition: haze,
                            note: trimmedNote.isEmpty ? nil : trimmedNote,
                            aqi: aqi, tags: tags, photoJPEG: photoJPEG)
         do {

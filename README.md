@@ -47,7 +47,7 @@ For smoothness, judge the globe in a **Release** build or on a real phone. Debug
 
 ## Connect the real backend (optional)
 
-1. Create a Supabase project and run `supabase/migration.sql` (see `supabase/README.md`).
+1. Create a Supabase project and run `supabase/migration.sql`, then `supabase/migration_003_letters_and_conditions.sql` (see `supabase/README.md`).
 2. Copy `ClearSkies/Resources/Config.example.plist` to `ClearSkies/Resources/Config.plist`.
 3. Fill in `SupabaseURL` and `SupabaseAnonKey`. Use the public anon key only, never the service-role key.
 
@@ -87,4 +87,5 @@ See [TODO.md](TODO.md) for things the owner still needs to verify, such as guida
 - Country flags: [circle-flags](https://github.com/HatScripts/circle-flags) (MIT)
 - Land shapes: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Cities: [GeoNames](https://www.geonames.org/) (CC BY 4.0)
+- Letter font: [Special Elite](https://github.com/google/fonts/tree/main/apache/specialelite) by Astigmatic (Apache License 2.0)
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)

@@ -5,8 +5,8 @@ import PhotosUI
 //
 // Before the photo: the live camera sits inside a polaroid on the soft sky background.
 //   Under it: your photo library (left), a big orange "sun" shutter (middle), flip camera (right).
-// After the photo: the polaroid shows your shot, the "Sky!" sticker pops, and the four sky
-//   tags (Clear, Hazy, Heavy haze, Red sky) appear underneath to swipe through.
+// After the photo: the polaroid shows your shot, the "Sky!" sticker pops, and the sky
+//   conditions appear underneath to swipe through.
 //   Then Retake or Next.
 
 struct CaptureStepView: View {

@@ -146,7 +146,7 @@ struct ThemeGlobePreview: View {
                                              center: UnitPoint(x: 0.3, y: 0.25), startRadius: 0, endRadius: diameter * 0.5)))
             .overlay(alignment: .center) {
                 // A sample pin so you can see it stays readable in this theme.
-                Circle().fill(HazeLevel.heavy.color).frame(width: 16, height: 16)
+                Circle().fill(SkyCondition.fire.color).frame(width: 16, height: 16)
                     .overlay(Circle().strokeBorder(.white, lineWidth: 2.5))
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
                     .offset(x: 6, y: 8)

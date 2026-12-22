@@ -43,12 +43,12 @@
         }
       }
     },
-    "%lld of %lld skies look %@." : {
+    "Mostly %@, %lld of %lld skies" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %2$lld skies look %3$@."
+            "value" : "Mostly %1$@, %2$lld of %3$lld skies"
           }
         }
       }
@@ -210,7 +210,7 @@
     "Clear Skies is a kind, shared space. A few simple rules keep it that way." : {
 
     },
-    "Clear Skies is a small awareness app about forest fires and haze. It starts with Indonesia (Kalimantan, Sumatera and Papua) and the neighbouring countries affected, and reaches out to forest burning across the globe. People post a picture of the sky where they are, and everyone can see those skies on the globe." : {
+    "Clear Skies is a small awareness app about forest fires and haze, wherever they happen. People post a picture of the sky where they are, and everyone can see those skies on the globe. It began with Orangi the orangutan and the forests of Indonesia, and it is for everyone, anywhere." : {
 
     },
     "Close" : {
@@ -255,6 +255,9 @@
     "Done" : {
 
     },
+    "Dry spell" : {
+
+    },
     "Every post is looked at before it appears on the globe." : {
 
     },
@@ -270,6 +273,9 @@
     "Finds your nearest city. Your exact position is never saved." : {
 
     },
+    "Fire" : {
+
+    },
     "Flash off" : {
 
     },
@@ -277,6 +283,12 @@
 
     },
     "Flies the globe to the city you pick" : {
+
+    },
+    "Flood" : {
+
+    },
+    "Fog" : {
 
     },
     "For example 150" : {
@@ -312,10 +324,7 @@
     "Haze Frame" : {
 
     },
-    "Hazy" : {
-
-    },
-    "Heavy haze" : {
+    "Heavy rain" : {
 
     },
     "Hide everything from this person?" : {
@@ -349,6 +358,9 @@
 
     },
     "Learn" : {
+
+    },
+    "Letter font" : {
 
     },
     "List view" : {
@@ -477,13 +489,10 @@
     "Privacy policy" : {
 
     },
-    "Rainy" : {
+    "Rain" : {
 
     },
     "Read more" : {
-
-    },
-    "Red sky" : {
 
     },
     "Report" : {
@@ -570,13 +579,19 @@
     "Sky!" : {
 
     },
+    "Smoke or ash" : {
+
+    },
+    "Snow" : {
+
+    },
     "Soft blue and green. The sky as we hope to see it." : {
 
     },
     "Something went wrong" : {
 
     },
-    "Stay safe in the haze. Your sky will appear on the globe once it has been checked." : {
+    "Special Elite by Astigmatic, Apache License 2.0." : {
 
     },
     "Step %lld of %lld" : {
@@ -622,7 +637,7 @@
     "Themes" : {
 
     },
-    "This sky looks %@." : {
+    "Sky: %@" : {
 
     },
     "Time" : {
@@ -686,6 +701,9 @@
 
     },
     "Why are you reporting this?" : {
+
+    },
+    "Wind" : {
 
     },
     "You can report any post, or block a person, from the \"...\" menu." : {

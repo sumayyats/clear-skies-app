@@ -10,10 +10,10 @@ enum SkyText {
         return formatter.localizedString(for: date, relativeTo: now)
     }
 
-    /// "Hazy sky in Pekanbaru, Indonesia, 2 hours ago" (for VoiceOver)
+    /// "Haze in Pekanbaru, Indonesia, 2 hours ago" (for VoiceOver)
     static func spokenSummary(_ sky: Sky) -> String {
         let sample = sky.isSample ? "Sample. " : ""
-        return "\(sample)\(sky.hazeLevel.spokenName) sky in \(sky.city), \(CountryFlag.name(for: sky.countryCode)), \(postedAgo(sky.createdAt))"
+        return "\(sample)\(sky.condition.spokenName) in \(sky.city), \(CountryFlag.name(for: sky.countryCode)), \(postedAgo(sky.createdAt))"
     }
 
     /// "About 120 km from Kuching": how far a sky is from your home city (Settings > Home city).

@@ -37,7 +37,7 @@ struct LocalWeatherPill: View {
             label("Finding your city…")
         case .ready(let city, let weather):
             if let weather {
-                Image(systemName: weather.sky.symbol).foregroundStyle(weather.sky.color)
+                ConditionIcon(condition: weather.sky, size: 28)
             } else {
                 Image(systemName: "location.fill").foregroundStyle(Color.csPrimary)
             }
@@ -46,7 +46,7 @@ struct LocalWeatherPill: View {
                 .foregroundStyle(Color.csInk)
                 .lineLimit(1)
             if let weather {
-                Text("\(Self.temperature(weather.temperatureC)) \(Text(weather.sky.title))")
+                Text("\(Self.temperature(weather.temperatureC)) \(weather.name)")
                     .font(.system(.footnote, design: .rounded, weight: .bold))
                     .foregroundStyle(Color.csInkMuted)
                     .lineLimit(1)
@@ -98,7 +98,7 @@ struct LocalWeatherPill: View {
         case .idle: String(localized: "Use my location")
         case .locating: String(localized: "Finding your city")
         case .ready(let city, let weather):
-            weather.map { "\(city.name). \(Self.temperature($0.temperatureC)), \($0.sky.spokenName)" } ?? city.name
+            weather.map { "\(city.name). \(Self.temperature($0.temperatureC)), \($0.name)" } ?? city.name
         case .denied: String(localized: "Location is off")
         case .noCity: String(localized: "No city near you yet")
         case .failed: String(localized: "Couldn't find your location")

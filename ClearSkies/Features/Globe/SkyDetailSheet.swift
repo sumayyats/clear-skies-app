@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Opens when you tap a pin: the photo with the city, haze level and date printed over it,
+// Opens when you tap a pin: the photo with the city, sky condition and date printed over it,
 // the flag as a stamp, the note, tags, AQI, and a "…" menu with Report and Block.
 
 struct SkyDetailSheet: View {
@@ -86,7 +86,7 @@ struct SkyDetailSheet: View {
                         .foregroundStyle(Color.csInkMuted)
                 }
                 HStack(spacing: 8) {
-                    HazeChip(level: sky.hazeLevel)
+                    ConditionChip(level: sky.condition)
                     Text("Posted \(SkyText.postedAgo(sky.createdAt))")
                         .font(.csCaption)
                         .foregroundStyle(Color.csInkMuted)
@@ -136,7 +136,7 @@ enum ReportReason: String, CaseIterable, Identifiable {
     }
 }
 
-/// The sky photo with city, haze level and date printed over it (bold, white, bottom left).
+/// The sky photo with city, sky condition and date printed over it (bold, white, bottom left).
 struct SkyPhoto: View {
     let sky: Sky
     var url: URL?
@@ -144,7 +144,7 @@ struct SkyPhoto: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: compact ? 16 : CSRadius.inner, style: .continuous)
-            .fill(LinearGradient(colors: [sky.hazeLevel.color.opacity(0.55), sky.hazeLevel.color.opacity(0.2)],
+            .fill(LinearGradient(colors: [sky.condition.color.opacity(0.55), sky.condition.color.opacity(0.2)],
                                  startPoint: .top, endPoint: .bottom))
             .aspectRatio(compact ? 1 : 3 / 4, contentMode: .fit)
             .overlay {
@@ -154,16 +154,14 @@ struct SkyPhoto: View {
                         else if phase.error == nil { ProgressView() }
                     }
                 } else if sky.isSample {
-                    Image(systemName: sky.hazeLevel.symbol)
-                        .font(.system(size: compact ? 24 : 56, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.85))
+                    ConditionIcon(condition: sky.condition, size: compact ? 44 : 120)
                 }
             }
             .overlay(alignment: .bottomLeading) {
                 if !compact {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(sky.city).font(.system(.title2, design: .rounded, weight: .heavy))
-                        Text(sky.hazeLevel.title).font(.system(.headline, design: .rounded, weight: .bold))
+                        Text(sky.condition.title).font(.system(.headline, design: .rounded, weight: .bold))
                         Text(sky.createdAt.formatted(date: .abbreviated, time: .shortened)).font(.csCaption)
                     }
                     .foregroundStyle(.white)
@@ -177,8 +175,8 @@ struct SkyPhoto: View {
     }
 }
 
-struct HazeChip: View {
-    let level: HazeLevel
+struct ConditionChip: View {
+    let level: SkyCondition
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(level.color).frame(width: 9, height: 9)

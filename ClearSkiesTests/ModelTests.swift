@@ -5,9 +5,10 @@ import Foundation
 // Tests for the small data types.
 
 struct ModelTests {
-    @Test func hazeLevelsMatchTheDatabaseValues() {
+    @Test func conditionsMatchTheDatabaseValues() {
         // These exact words are stored in the database, so they must never change by accident.
-        #expect(HazeLevel.allCases.map(\.rawValue) == ["clear", "cloudy", "rainy", "hazy", "heavy", "red"])
+        #expect(SkyCondition.allCases.map(\.rawValue) == ["clear", "cloudy", "rain", "heavy_rain", "wind", "flood",
+                                                              "haze", "smoke_or_ash", "fire", "dry_spell"])
     }
 
     @Test func skyTagsMatchTheDatabaseValues() {
@@ -26,7 +27,7 @@ struct ModelTests {
         let json = """
         [{"id":"11111111-1111-1111-1111-111111111111","created_at":"2026-06-01T10:00:00.123Z",
           "author_id":"22222222-2222-2222-2222-222222222222","city":"Pekanbaru","region":"Riau",
-          "country_code":"ID","lat":0.51,"lng":101.45,"photo_path":"a/b.jpg","haze_level":"heavy",
+          "country_code":"ID","lat":0.51,"lng":101.45,"photo_path":"a/b.jpg","condition":"smoke_or_ash",
           "note":null,"aqi":180,"tags":["smoke_smell"],"status":"approved"}]
         """.data(using: .utf8)!
         let decoder = JSONDecoder()
@@ -34,7 +35,7 @@ struct ModelTests {
         decoder.dateDecodingStrategy = .iso8601WithFractions
         let skies = try decoder.decode([Sky].self, from: json)
         #expect(skies.count == 1)
-        #expect(skies[0].hazeLevel == .heavy)
+        #expect(skies[0].condition == .smokeOrAsh)
         #expect(skies[0].countryCode == "ID")
         #expect(skies[0].aqi == 180)
     }

@@ -54,14 +54,14 @@ ClearSkies/
   Features/       Globe (a bubble shows ONE icon for the majority sky condition; tap opens AreaPreviewSheet (zoom button first, fitted summary + "See full information"), then StoryViewer full screen; the orange number = skies you haven't watched, tracked on device by SeenSkies), Post (full screen: CaptureStepView = camera in a polaroid + swipeable sky-tag pill on the photo (HazeSwiper.swift), then City, then optional Details with paper-plane send; Camera/CameraService), Learn, Frame, Themes (4 themes: Clear Day, Haze, Night, Golden Hour; ThemeStore remembers the choice; Night turns the app dark), Settings (Home city: `HomeCityView`, saved by `HomeCityStore`; feeds the weather pill via `LocalWeatherModel` and the "About 120 km from Kuching" line via `SkyText.distanceFromHome`)
   Core/
     Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, AppEnvironment
-    Models/       Sky, City, HazeLevel
+    Models/       Sky, City, SkyCondition (the ten sky choices: name, painted icon, colour, Orangi pose)
     DesignSystem/ Colors, Typography, Spacing, CSButton styles, Glass (glass/frozen), CountryFlag, OrangiView, Chips, SceneBackground, DesignSystemPreview
     Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering)
   Resources/      Config.example.plist, Localizable.xcstrings
   Assets.xcassets colour sets (light+dark), Orangi poses, Flags/ (248 circle flags as SVG)
 ClearSkiesTests/
 Tools/            scripts that made the globe texture (run with `swift Tools/paint_globe.swift <geojson> <out.png>`)
-supabase/         migration.sql, README.md
+supabase/         migration.sql, then migration_003 (ten conditions, 400-character letters), README.md
 ```
 
 ## Commands
@@ -76,7 +76,7 @@ In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
 ## Design system in the current code (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
 - Brand system page `4:54`, Orangi page `0:1`, Orangi poses `22:511`, country flags `12:331`.
 - Colours live in `Assets.xcassets` as colour sets named after Figma variables (`SemanticPrimary`, `PaletteSky400`...). Use `.csPrimary`, `.csInk`, `CSPalette.sky400`. **Dark values are proposals** (Figma has light only). Red sky `#C0392B` is a proposal.
-- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. The only other face is the typewriter one for letters (see Design above).
+- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. The only other face is the typewriter one for letters: `.csLetter` (Special Elite, Apache 2.0, registered at launch by `LetterFont`).
 - Shapes: pill for anything you tap, 28 for cards, 16 for inputs.
 - Buttons: `CSButtonStyle` (primary, secondary, outline, text, leaf, ember), `CSFloatingButtonStyle` (solid orange, soft shadow, **no gradients**), `CSGlassButtonStyle`, `CSIconButtonStyle`.
 - Surfaces: `csGlass` (native Liquid Glass on iOS 26+, material before) and `csFrozen` (icy look). Use sparingly.
@@ -94,7 +94,7 @@ In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
 - **Security:** Row Level Security on every table. Public reads only approved rows. Signed-in (anonymous) users insert skies only as `pending` with their own `author_id`, and insert reports. No updates or deletes from the app. Never put the service-role key in the app. Rate limits in the database.
 - **App Review 1.2 (user-generated content):** posts reviewed before they appear; Report and Block on every post (blocked ids stored on device); terms accepted on first post; support email in About; report handling documented in MODERATION.md.
 - **Content:** do not invent statistics, quotes, URLs or medical claims. Plain language from well-known public-health advice, a Sources section per article, `TODO` markers where the owner must verify. List every TODO in `TODO.md`. Sensitive topics (government, companies, named people): factual and sourced, no accusations.
-- **Credits:** circle-flags (MIT), Natural Earth (public domain), GeoNames (CC BY 4.0), app built by Mayya, Orangi artwork by Lulu (Orangi's illustrator). The Haze Frame credit to Anies Baswedan is HIDDEN for now (commented out in AboutView); do not show it until Mayya says so, and never use his picture or artwork.
+- **Credits:** circle-flags (MIT), Natural Earth (public domain), GeoNames (CC BY 4.0), Special Elite font (Apache 2.0), app built by Mayya, Orangi artwork by Lulu (Orangi's illustrator). The Haze Frame credit to Anies Baswedan is HIDDEN for now (commented out in AboutView); do not show it until Mayya says so, and never use his picture or artwork.
 - Put all user-facing text in the String Catalog (`Localizable.xcstrings`) so Bahasa Indonesia is easy later.
 - Do not build (backlog): petitions, live fire hotspots, Bahasa Indonesia, "official source" posts, accounts/reactions/comments/push/widget, iPad/Android/web.
 

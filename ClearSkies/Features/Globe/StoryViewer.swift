@@ -185,7 +185,7 @@ struct StoryViewer: View {
                     .font(.system(.headline, design: .rounded, weight: .heavy))
                     .lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(sky.hazeLevel.title)
+                    Text(sky.condition.title)
                     Text("·")
                     Text(SkyText.postedAgo(sky.createdAt))
                     if sky.isSample { SampleBadge() }

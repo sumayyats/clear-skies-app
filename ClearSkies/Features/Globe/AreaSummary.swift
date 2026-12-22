@@ -6,18 +6,17 @@ import Foundation
 struct AreaSummary {
     let skies: [Sky]
 
-    /// How many skies show each haze level.
-    var counts: [HazeLevel: Int] {
-        Dictionary(skies.map { ($0.hazeLevel, 1) }, uniquingKeysWith: +)
+    /// How many skies show each sky condition.
+    var counts: [SkyCondition: Int] {
+        Dictionary(skies.map { ($0.condition, 1) }, uniquingKeysWith: +)
     }
 
-    /// The most common look. If two are tied, the hazier one wins (it matters more to know).
-    var dominant: HazeLevel {
-        HazeLevel.allCases.max { a, b in
-            let ca = counts[a] ?? 0, cb = counts[b] ?? 0
-            if ca != cb { return ca < cb }
-            return HazeLevel.allCases.firstIndex(of: a)! < HazeLevel.allCases.firstIndex(of: b)!
-        } ?? .clear
+    /// The most common look. If two are tied, the one posted most recently wins.
+    var dominant: SkyCondition {
+        let tally = counts
+        let top = tally.values.max() ?? 0
+        return skies.sorted { $0.createdAt > $1.createdAt }
+            .first { tally[$0.condition] == top }?.condition ?? .clear
     }
 
     var dominantCount: Int { counts[dominant] ?? 0 }

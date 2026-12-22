@@ -36,7 +36,7 @@ struct SkyListView: View {
                         .lineLimit(1)
                 }
                 HStack(spacing: 6) {
-                    HazeChip(level: sky.hazeLevel)
+                    ConditionChip(level: sky.condition)
                     if sky.isSample { SampleBadge() }
                 }
                 Text(SkyText.postedAgo(sky.createdAt))

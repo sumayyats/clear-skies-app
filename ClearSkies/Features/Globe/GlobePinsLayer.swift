@@ -120,11 +120,11 @@ struct SkyPin: View {
                 // A still halo, not an endless animation: hundreds of pulsing pins kept the phone busy.
                 if isNew {
                     Circle()
-                        .fill(sky.hazeLevel.color.opacity(0.3))
+                        .fill(sky.condition.color.opacity(0.3))
                         .frame(width: 30, height: 30)
                 }
                 Circle()
-                    .fill(sky.hazeLevel.color)
+                    .fill(sky.condition.color)
                     .frame(width: 16, height: 16)
                     .overlay(Circle().strokeBorder(.white, lineWidth: 2.5))
             }

@@ -5,7 +5,20 @@ import Foundation
 
 struct CityWeather: Equatable {
     var temperatureC: Double
-    var sky: HazeLevel      // clear / cloudy / rainy / hazy, so it shares the pin colours and icons
+    var sky: SkyCondition          // the closest of our ten choices, for the icon
+    /// Set when the weather has no matching choice, so we say the true word instead of a wrong one.
+    var special: Special? = nil
+
+    enum Special { case fog, snow }
+
+    /// What to write: "Snow", or simply the condition's name.
+    var name: String {
+        switch special {
+        case .fog: String(localized: "Fog")
+        case .snow: String(localized: "Snow")
+        case nil: sky.spokenName
+        }
+    }
 }
 
 protocol WeatherProviding {
@@ -37,17 +50,27 @@ struct OpenMeteoWeather: WeatherProviding {
 
     static func parse(_ data: Data) throws -> CityWeather {
         let reply = try JSONDecoder().decode(Reply.self, from: data)
-        return CityWeather(temperatureC: reply.current.temperature_2m, sky: sky(forWMO: reply.current.weather_code))
+        return CityWeather(temperatureC: reply.current.temperature_2m, sky: sky(forWMO: reply.current.weather_code),
+                           special: special(forWMO: reply.current.weather_code))
     }
 
-    /// Open-Meteo uses the standard WMO weather codes. We squeeze them into our sky tags.
-    static func sky(forWMO code: Int) -> HazeLevel {
+    /// Open-Meteo uses the standard WMO weather codes. We match each to the closest of our choices.
+    /// It never says Haze, Smoke, Fire or Flood: a weather code can't tell us that.
+    static func sky(forWMO code: Int) -> SkyCondition {
         switch code {
         case 0, 1: .clear
-        case 2, 3: .cloudy
-        case 45, 48: .hazy                       // fog
-        case 51...67, 80...82, 95...99: .rainy   // drizzle, rain, showers, thunderstorms
-        default: .cloudy                         // snow and anything unusual
+        case 65, 67, 82, 95...99: .heavyRain     // heavy rain, violent showers, thunderstorms
+        case 51...66, 80, 81: .rain              // drizzle, rain, showers
+        default: .cloudy                         // clouds, fog, snow and anything unusual
+        }
+    }
+
+    /// Fog and snow have no choice of their own: they use the cloud icon with their real name.
+    static func special(forWMO code: Int) -> CityWeather.Special? {
+        switch code {
+        case 45, 48: .fog
+        case 71...77, 85, 86: .snow
+        default: nil
         }
     }
 }

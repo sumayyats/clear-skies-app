@@ -1,11 +1,11 @@
 import SwiftUI
 
 // The round "preview" on the map where several skies sit close together (like Snapchat's map).
-//  - It shows ONE icon for the majority sky condition there, like a weather icon (Clear, Hazy, Heavy haze or Red sky).
+//  - It shows ONE icon for the majority sky condition there, using its painted icon.
 //  - The orange number is how many of them are NEW to you. It disappears once you've watched them.
 //  - Tap it to open the skies full screen as stories (StoryViewer).
 
-/// A small picture of one sky: the photo, or (for sample skies) a soft haze-coloured tile with its icon.
+/// A small picture of one sky: the photo, or (for sample skies) a soft coloured tile with its icon.
 struct SkyThumb: View {
     let sky: Sky
     var url: URL?
@@ -13,23 +13,21 @@ struct SkyThumb: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [sky.hazeLevel.color.opacity(0.75), sky.hazeLevel.color.opacity(0.35)],
+            LinearGradient(colors: [sky.condition.color.opacity(0.75), sky.condition.color.opacity(0.35)],
                            startPoint: .top, endPoint: .bottom)
             if let url {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image { image.resizable().scaledToFill() }
                 }
             } else {
-                Image(systemName: sky.hazeLevel.symbol)
-                    .font(.system(size: symbolSize, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.9))
+                ConditionIcon(condition: sky.condition, size: symbolSize)
             }
         }
     }
 }
 
 struct StoryBubble: View {
-    let dominant: HazeLevel       // the sky condition most skies here share
+    let dominant: SkyCondition       // the sky condition most skies here share
     let count: Int                // how many skies are in this bubble
     let unseen: Int
     let action: () -> Void
@@ -54,14 +52,11 @@ struct StoryBubble: View {
         .accessibilityHint("Opens a preview")
     }
 
-    /// The majority condition, in its pin colour, with its weather-style symbol.
+    /// The painted icon of the majority condition.
     private var icon: some View {
         ZStack {
-            dominant.color
-            Image(systemName: dominant.symbol)
-                .font(.system(size: 21, weight: .bold))
-                // Hazy is a light grey: dark symbol there, white on the others.
-                .foregroundStyle(dominant == .hazy ? Color.black.opacity(0.7) : .white)
+            Color.white
+            ConditionIcon(condition: dominant, size: 32)
         }
     }
 

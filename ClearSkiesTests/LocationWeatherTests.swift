@@ -29,10 +29,18 @@ struct WeatherTests {
     @Test func weatherCodesBecomeSkyTags() {
         #expect(OpenMeteoWeather.sky(forWMO: 0) == .clear)
         #expect(OpenMeteoWeather.sky(forWMO: 3) == .cloudy)
-        #expect(OpenMeteoWeather.sky(forWMO: 45) == .hazy)
-        #expect(OpenMeteoWeather.sky(forWMO: 61) == .rainy)
-        #expect(OpenMeteoWeather.sky(forWMO: 95) == .rainy)
+        #expect(OpenMeteoWeather.sky(forWMO: 45) == .cloudy)
+        #expect(OpenMeteoWeather.sky(forWMO: 61) == .rain)
+        #expect(OpenMeteoWeather.sky(forWMO: 65) == .heavyRain)
+        #expect(OpenMeteoWeather.sky(forWMO: 95) == .heavyRain)
         #expect(OpenMeteoWeather.sky(forWMO: 73) == .cloudy)   // snow falls back to cloudy
+    }
+
+    @Test func fogAndSnowKeepTheirRealNames() {
+        // Fog must never be called Haze, and snow must not read as "Cloudy".
+        #expect(OpenMeteoWeather.special(forWMO: 45) == .fog)
+        #expect(OpenMeteoWeather.special(forWMO: 73) == .snow)
+        #expect(OpenMeteoWeather.special(forWMO: 3) == nil)
     }
 
     @Test func readsAnOpenMeteoReply() throws {
@@ -55,12 +63,12 @@ struct LocalWeatherModelTests {
     }
 
     private struct FakeWeather: WeatherProviding {
-        func current(lat: Double, lng: Double) async throws -> CityWeather { CityWeather(temperatureC: 30, sky: .rainy) }
+        func current(lat: Double, lng: Double) async throws -> CityWeather { CityWeather(temperatureC: 30, sky: .rain) }
     }
 
     private let kuching = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.55, lng: 110.36)
     private let pontianak = City(name: "Pontianak", region: "West Kalimantan", countryCode: "ID", lat: -0.03, lng: 109.34)
-    private let rainy = CityWeather(temperatureC: 30, sky: .rainy)
+    private let rainy = CityWeather(temperatureC: 30, sky: .rain)
 
     private func makeModel(_ defaults: UserDefaults) -> LocalWeatherModel {
         LocalWeatherModel(home: HomeCityStore(defaults: defaults), weather: FakeWeather(), refreshesLocation: false)
@@ -168,7 +176,7 @@ struct DistanceFromHomeTests {
 
     private func sky(lat: Double, lng: Double) -> Sky {
         Sky(id: UUID(), createdAt: Date(), authorId: UUID(), city: "Somewhere", region: nil, countryCode: "ID",
-            lat: lat, lng: lng, photoPath: "", hazeLevel: .clear, note: nil, aqi: nil, tags: [], status: .approved)
+            lat: lat, lng: lng, photoPath: "", condition: .clear, note: nil, aqi: nil, tags: [], status: .approved)
     }
 
     @Test func greatCircleDistanceIsRight() {

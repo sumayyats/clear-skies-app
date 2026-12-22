@@ -38,7 +38,7 @@ struct Sky: Identifiable, Hashable, Codable {
     var lat: Double                // the CITY centre, never an exact location
     var lng: Double
     var photoPath: String
-    var hazeLevel: HazeLevel
+    var condition: SkyCondition
     var note: String?
     var aqi: Int?
     var tags: [String]
@@ -48,14 +48,14 @@ struct Sky: Identifiable, Hashable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, createdAt, authorId, city, region, countryCode, lat, lng
-        case photoPath, hazeLevel, note, aqi, tags, status
+        case photoPath, condition, note, aqi, tags, status
     }
 }
 
 /// What the app sends when someone posts. The server fills in id, date, author and status.
 struct NewSky {
     var city: City
-    var hazeLevel: HazeLevel
+    var condition: SkyCondition
     var note: String?
     var aqi: Int?
     var tags: Set<SkyTag> = []

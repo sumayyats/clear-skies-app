@@ -10,7 +10,7 @@ struct AboutView: View {
                 header
 
                 card("The project") {
-                    Text("Clear Skies is a small awareness app about forest fires and haze. It starts with Indonesia (Kalimantan, Sumatera and Papua) and the neighbouring countries affected, and reaches out to forest burning across the globe. People post a picture of the sky where they are, and everyone can see those skies on the globe.")
+                    Text("Clear Skies is a small awareness app about forest fires and haze, wherever they happen. People post a picture of the sky where they are, and everyone can see those skies on the globe. It began with Orangi the orangutan and the forests of Indonesia, and it is for everyone, anywhere.")
                 }
 
                 card("Your data and privacy") {
@@ -28,6 +28,7 @@ struct AboutView: View {
                         // Hidden for now at Mayya's request. Restore when ready:
                         // credit("Haze Frame", "Inspired by an idea from Anies Baswedan.")
                         credit("Country flags", "circle-flags, MIT licence.")
+                        credit("Letter font", "Special Elite by Astigmatic, Apache License 2.0.")
                         credit("Weather", "Open-Meteo.com, CC BY 4.0.")
                         credit("Land shapes", "Natural Earth, public domain.")
                         credit("City names", "GeoNames, CC BY 4.0.")
