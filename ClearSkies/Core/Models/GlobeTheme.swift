@@ -20,10 +20,10 @@ enum GlobeTheme: String, CaseIterable, Identifiable {
     /// The one-line description shown on the Themes screen.
     var tagline: LocalizedStringKey {
         switch self {
-        case .clearDay: "Soft blue and green. The sky as we hope to see it."
-        case .haze: "Grey and orange, the globe seen through smoke."
-        case .night: "Deep and calm, with the pins glowing softly."
-        case .goldenHour: "A warm, playful glow, like the sun going down."
+        case .clearDay: "Soft blue and green."
+        case .haze: "Grey and orange, through smoke."
+        case .night: "Deep and calm."
+        case .goldenHour: "A warm sunset glow."
         }
     }
 
@@ -43,6 +43,16 @@ enum GlobeTheme: String, CaseIterable, Identifiable {
         case .haze: "GlobeHaze"
         case .night: "GlobeNight"
         case .goldenHour: "GlobeGoldenHour"
+        }
+    }
+
+    /// The small round globe on the Themes screen (exported from Figma).
+    var previewName: String {
+        switch self {
+        case .clearDay: "ThemeClearDay"
+        case .haze: "ThemeHaze"
+        case .night: "ThemeNight"
+        case .goldenHour: "ThemeGoldenHour"
         }
     }
 

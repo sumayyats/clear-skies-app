@@ -18,7 +18,7 @@ The app is being redesigned around polaroids and letters. The design to build fr
 - **Themes.** Clear Day, Haze, Night and Golden Hour.
 - **Local weather pill.** From Open-Meteo, shown at the top of the globe.
 - **List view** as an accessible alternative to the globe.
-- **Coming soon (in Settings):** Learn and Haze Frame.
+- **Hidden until ready:** Learn and Haze Frame.
 
 ## Tech
 

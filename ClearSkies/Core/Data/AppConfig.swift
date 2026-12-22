@@ -23,11 +23,8 @@ enum AppConfig {
     static let gameURL = URL(string: "https://example.com/orangis-clear-skies")!
     /// What "Share Clear Skies" sends. TODO: the App Store link once the app exists.
     static let shareURL = URL(string: "https://example.com/clear-skies")!
-    /// TODO: your real support email.
-    static let supportEmail = "support@example.com"
-    /// TODO: real privacy policy and terms pages (App Review needs them).
-    static let privacyPolicyURL = URL(string: "https://example.com/privacy")!
-    static let termsURL = URL(string: "https://example.com/terms")!
+    /// TODO: your real support email, in quotes. While it is nil, Contact us shows a placeholder.
+    static let supportEmail: String? = nil
 
     // MARK: Debug
 

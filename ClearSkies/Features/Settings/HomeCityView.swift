@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Settings > Home city. Pick the city the weather pill shows and the "km away" line measures from.
+// Settings > Home city (Figma 18). Pick the city the weather pill shows and the "km away" line measures from.
 //  - "Use my location": finds your nearest listed city once (your exact position is thrown away).
 //  - Or search / scroll the list and tap a city. A city picked by hand stays put, even when you travel.
 //  - "Remove home city" forgets it; the pill goes back to "Use my location".
@@ -9,95 +9,87 @@ import SwiftUI
 struct HomeCityView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var query = ""
+    @State private var search = CitySearch.loadBundled()
     @State private var locating = false
     @State private var message: String?      // a kind sentence when "Use my location" didn't work
     @State private var picked = 0            // bumps on every pick, for the haptic
+    @FocusState private var focused: Bool
 
-    private let search = CitySearch.loadBundled()
     private var model: LocalWeatherModel { env.localWeather }
     private var home: City? { env.homeCity.city }
 
-    /// While typing: matching cities. Otherwise: every listed city, A to Z.
-    private var cities: [City] {
-        query.isEmpty
-            ? search.cities.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            : search.search(query, limit: 50)
-    }
-
     var body: some View {
-        List {
+        CardPage(title: "Home city") {
+            PlaceSearchField(text: $query, focused: $focused)
             if query.isEmpty {
-                Section {
-                    if let home {
-                        CityLine(city: home, selected: true)
-                    } else {
-                        Text("No home city yet. Pick one below, or use your location.")
-                            .foregroundStyle(Color.csInkMuted)
-                    }
-                    locationButton
-                    if let message {
-                        Text(message)
-                            .font(.csCaption)
-                            .foregroundStyle(Color.csInkMuted)
-                    }
-                } header: {
-                    Text("Your home city")
-                } footer: {
-                    Text("Used for the weather at the top of the globe and to show how far away each sky is. City level only, saved on this phone.")
+                if let home { card(home, chosen: true) }
+                locationButton
+                if let message { note(Text(message)) }
+                note(Text("All cities"))
+                // "Lazy" = a row is only made when you scroll to it.
+                LazyVStack(spacing: CSSpace.s) {
+                    ForEach(allCities) { city in button(city) }
                 }
-            }
-
-            Section(query.isEmpty ? LocalizedStringKey("All cities") : "Results") {
-                ForEach(cities) { city in
-                    Button { pick(city) } label: {
-                        CityLine(city: city, selected: city == home)
-                    }
-                    .buttonStyle(.plain)
-                }
-                if cities.isEmpty {
-                    Text("No city found. Try a bigger city nearby.")
-                        .foregroundStyle(Color.csInkMuted)
-                }
-            }
-
-            if home != nil && query.isEmpty {
-                Section {
-                    Button("Remove home city", role: .destructive) {
-                        message = nil
-                        model.forget()
-                    }
-                }
+                if home != nil { removeButton }
+            } else {
+                let results = search.search(query, limit: 50)
+                if results.isEmpty { note(Text("No city found. Try a bigger city nearby.")) }
+                ForEach(results) { city in button(city) }
             }
         }
-        .font(.csBody)
-        .tint(Color.csPrimary)
-        .scrollContentBackground(.hidden)
-        .background(Color.csBackground)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search a city")
-        .autocorrectionDisabled()
-        .navigationTitle("Home city")
-        .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: picked)
+    }
+
+    /// Every listed city from A to Z, without the one shown on top.
+    private var allCities: [City] {
+        search.cities.filter { $0 != home }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    private func card(_ city: City, chosen: Bool) -> some View {
+        CardRow(picture: .flag(city.countryCode), title: Text(verbatim: city.name),
+                detail: Text(verbatim: [city.region, CitySearch.countryName(city.countryCode)]
+                    .compactMap { $0 }.joined(separator: ", ")),
+                ending: .none, highlighted: chosen)
+            .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    private func button(_ city: City) -> some View {
+        Button { pick(city) } label: { card(city, chosen: city == home) }
+            .buttonStyle(PressableStyle())
+    }
+
+    private func note(_ text: Text) -> some View {
+        text.font(.csCaption).foregroundStyle(Color.csInkMuted)
     }
 
     private var locationButton: some View {
         Button {
             Task { await useLocation() }
         } label: {
-            if locating {
-                HStack(spacing: 8) { ProgressView(); Text("Finding your city…") }
-            } else {
-                Label("Use my location", systemImage: "location.fill")
-            }
+            CardRow(picture: .icon("IconHome"),
+                    title: Text(locating ? "Finding your city…" : "Use my location"),
+                    detail: Text("Finds your nearest city. Your exact position is never saved."),
+                    ending: locating ? .busy : .arrow)
         }
-        .frame(minHeight: 44)
+        .buttonStyle(PressableStyle())
         .disabled(locating)
-        .accessibilityHint("Finds your nearest city. Your exact position is never saved.")
+    }
+
+    private var removeButton: some View {
+        Button("Remove home city") {
+            message = nil
+            model.forget()
+        }
+        .font(.csButton)
+        .foregroundStyle(Color.csAlert)
+        .frame(maxWidth: .infinity, minHeight: 56)
     }
 
     private func pick(_ city: City) {
         message = nil
         query = ""
+        focused = false
         picked += 1
         Task { await model.choose(city) }
     }
@@ -108,36 +100,6 @@ struct HomeCityView: View {
         await model.detect()
         locating = false
         if let problem = model.lastProblem { message = CityLocator.message(for: problem) }
-    }
-}
-
-/// One city in the Home city list: flag, name, region and country, and a tick when it's your home city.
-private struct CityLine: View {
-    let city: City
-    var selected = false
-
-    var body: some View {
-        HStack(spacing: CSSpace.s) {
-            CountryFlag(code: city.countryCode, size: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(city.name)
-                    .font(.system(.body, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.csInk)
-                Text([city.region, CitySearch.countryName(city.countryCode)].compactMap { $0 }.joined(separator: ", "))
-                    .font(.csCaption)
-                    .foregroundStyle(Color.csInkMuted)
-            }
-            Spacer()
-            if selected {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(Color.csAccent)
-            }
-        }
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
 

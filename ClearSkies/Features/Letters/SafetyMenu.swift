@@ -13,7 +13,7 @@ struct SafetyMenu<Label: View>: View {
     @Environment(AppEnvironment.self) private var env
     @State private var showReport = false
     @State private var showBlock = false
-    @State private var thanks: String?
+    @State private var didBlock = false
 
     var body: some View {
         Menu {
@@ -25,17 +25,17 @@ struct SafetyMenu<Label: View>: View {
             label
         }
         .accessibilityLabel("More options")
-        .onChange(of: showReport || showBlock || thanks != nil) { _, busy in isBusy.wrappedValue = busy }
-        .confirmationDialog("Why are you reporting this?", isPresented: $showReport, titleVisibility: .visible) {
-            ForEach(ReportReason.allCases) { reason in
-                Button(reason.title) { Task { await report(reason) } }
+        .onChange(of: showReport || showBlock) { _, busy in isBusy.wrappedValue = busy }
+        .sheet(isPresented: $showReport, onDismiss: { if didBlock { onBlocked() } }) {
+            ReportSheet(sky: sky) {
+                didBlock = true            // `onBlocked` waits until the sheet is gone
+                Task { await block() }
             }
-            Button("Cancel", role: .cancel) {}
         }
         .confirmationDialog("Hide everything from this person?", isPresented: $showBlock, titleVisibility: .visible) {
             Button("Block", role: .destructive) {
                 Task {
-                    await env.skies.block(authorID: sky.authorId)
+                    await block()
                     onBlocked()
                 }
             }
@@ -43,17 +43,10 @@ struct SafetyMenu<Label: View>: View {
         } message: {
             Text("You won't see their skies on this phone. They won't be told.")
         }
-        .alert(thanks ?? "", isPresented: Binding(get: { thanks != nil }, set: { if !$0 { thanks = nil } })) {
-            Button("OK") {}
-        }
     }
 
-    private func report(_ reason: ReportReason) async {
-        do {
-            try await env.skies.report(skyID: sky.id, reason: reason.title)
-            thanks = String(localized: "Thanks for telling us. We'll take a look.")
-        } catch {
-            thanks = error.localizedDescription
-        }
+    private func block() async {
+        env.blocks.remember(city: sky.city, for: sky.authorId)     // so Settings can say "Posted from London"
+        await env.skies.block(authorID: sky.authorId)
     }
 }

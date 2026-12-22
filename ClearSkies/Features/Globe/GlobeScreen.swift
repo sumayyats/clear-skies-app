@@ -78,7 +78,8 @@ struct GlobeScreen: View {
                 showTerms = false
             }
         }
-        .sheet(isPresented: $showSettings) {
+        // Loads again on closing: someone may have been unblocked in Settings.
+        .sheet(isPresented: $showSettings, onDismiss: { Task { await load() } }) {
             SettingsView()
         }
         .sensoryFeedback(.selection, trigger: place?.id)

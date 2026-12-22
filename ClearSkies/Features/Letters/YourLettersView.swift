@@ -11,41 +11,21 @@ struct YourLettersView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: CSSpace.l) {
-                    VStack(alignment: .leading, spacing: CSSpace.xs) {
-                        Text("Your letters")
-                            .font(.csTitle).csTightHeading()
-                            .foregroundStyle(Color.csInk)
-                            .accessibilityAddTraits(.isHeader)
-                        Text("From people at your saved places")
-                            .font(.csCaption)
-                            .foregroundStyle(Color.csInkMuted)
-                    }
-                    if env.saved.cities.isEmpty {
-                        LetterNote(title: "No saved places yet",
-                                   text: "Save a city to get letters from people who post their sky there.")
-                    } else {
-                        LetterRows(cities: env.saved.cities, onBlocked: onBlocked)
-                    }
-                    NavigationLink {
-                        SavedPlacesView()
-                    } label: {
-                        Text(env.saved.cities.isEmpty ? "Add a place" : "Saved places")
-                            .foregroundStyle(env.saved.cities.isEmpty ? Color.csPrimaryForeground : .csPrimary)   // orange link, not blue
-                    }
-                    .buttonStyle(CSButtonStyle(kind: env.saved.cities.isEmpty ? .primary : .text, fullWidth: true))
+            SheetPage(title: "Your letters", subtitle: "From people at your saved places", onClose: { dismiss() }) {
+                if env.saved.cities.isEmpty {
+                    LetterNote(title: "No saved places yet",
+                               text: "Save a city to get letters from people who post their sky there.")
+                } else {
+                    LetterRows(cities: env.saved.cities, onBlocked: onBlocked)
                 }
-                .padding(.horizontal, CSSpace.m)
-                .padding(.top, CSSpace.xxl)
-                .padding(.bottom, 90)          // room for the round close button
+                NavigationLink {
+                    SavedPlacesView()
+                } label: {
+                    Text(env.saved.cities.isEmpty ? "Add a place" : "Saved places")
+                        .foregroundStyle(env.saved.cities.isEmpty ? Color.csPrimaryForeground : .csPrimary)   // orange link, not blue
+                }
+                .buttonStyle(CSButtonStyle(kind: env.saved.cities.isEmpty ? .primary : .text, fullWidth: true))
             }
-            .background { SceneBackground() }
-            .overlay(alignment: .bottom) {
-                SheetRoundButton(icon: .close, label: "Close", diameter: 54) { dismiss() }
-                    .padding(.bottom, CSSpace.xs)
-            }
-            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }

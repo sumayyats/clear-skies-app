@@ -12,14 +12,14 @@ Decided: letters are anonymous, there are no replies, no smell/visibility/mask r
 ## Needed before App Store
 - [ ] **Apple Developer account** (paid) and a real **bundle identifier**. The project keeps a placeholder until then.
 - [ ] **App Store Connect**: create the app record, fill the App Privacy "nutrition label" (see below), add screenshots, age rating.
-- [ ] **Privacy policy URL** and **Terms of use URL** (App Review needs both). Replace the placeholders in `Core/Data/AppConfig.swift`.
-- [ ] **Support email**. Replace `support@example.com` in `AppConfig.swift`.
+- [ ] **Privacy policy and Terms of use**: the pages in the app (`Features/Settings/LegalPage.swift`) are short summaries with an orange PLACEHOLDER line. Write the full texts, have them checked, then remove that line. App Store Connect also asks for a web address (URL) for the privacy policy.
+- [ ] **Support email**: put it in `Core/Data/AppConfig.swift` (`supportEmail`). Until then, Contact us shows a placeholder and its button is off.
 - [ ] **Game URL** for the Play card in Learn. Replace the placeholder in `AppConfig.swift`.
 - [ ] **Supabase project**: follow `supabase/README.md` (create project, anonymous sign-in on, run `migration.sql`, add keys to `Config.plist`).
 - [ ] Check that the name "Clear Skies" is available in App Store Connect.
 
 ## Moderation and terms (see MODERATION.md)
-- [ ] **Terms wording**: the "Before you post" sheet (`Features/Post/TermsSheet.swift`) has short plain rules. Have them checked, and make sure your real Terms page says the same.
+- [ ] **Terms wording**: the "Before you post" sheet (`Features/Post/TermsSheet.swift`) has short plain rules. Have them checked, and make sure your real Terms page says the same. The four rules are shared with Settings > Community rules (`RuleCards`).
 - [ ] Decide your **review and report response times** and a way to **block repeat posters** (MODERATION.md lists the TODOs).
 - [ ] Decide who handles **emergency or legal requests** and add that contact.
 
