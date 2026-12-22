@@ -18,17 +18,13 @@ struct PostSkyView: View {
         ZStack {
             SceneBackground()
 
-            Group {
-                switch model.step {
-                case .photo: CaptureStepView(model: model) { dismiss() }
-                case .condition: ConditionStepView(model: model)
-                case .letter: WriteLetterView(model: model, onSend: send)
-                case .sent: SentView(condition: model.condition ?? .clear) { dismiss() }
-                }
+            switch model.step {
+            case .photo: CaptureStepView(model: model) { dismiss() }.transition(sideways)
+            case .condition: ConditionStepView(model: model).transition(sideways)
+            case .letter: WriteLetterView(model: model, onSend: send).transition(sideways)
+            // Fades in, so the only thing that moves is Orangi popping up.
+            case .sent: SentView(condition: model.condition ?? .clear) { dismiss() }.transition(.opacity)
             }
-            .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .move(edge: .trailing).combined(with: .opacity),
-                removal: .move(edge: .leading).combined(with: .opacity)))
         }
         .animation(reduceMotion ? nil : .spring(duration: 0.35), value: model.step)
         .onAppear { if model.city == nil { model.city = env.homeCity.city } }
@@ -42,6 +38,13 @@ struct PostSkyView: View {
         } message: {
             Text(model.errorMessage ?? "")
         }
+    }
+
+    /// The next step comes in from the right. With Reduce Motion it fades.
+    private var sideways: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: .trailing).combined(with: .opacity),
+            removal: .move(edge: .leading).combined(with: .opacity))
     }
 
     private func send() {
