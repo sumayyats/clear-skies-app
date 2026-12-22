@@ -21,13 +21,15 @@ final class HomeCityStore {
     /// True when you picked the city yourself in Settings (so location never replaces it).
     private(set) var isPickedByHand: Bool
 
-    init(defaults: UserDefaults = .standard) {
+    /// `sample` is only for the sample skies: it is used when nothing is saved, and never saved itself.
+    init(defaults: UserDefaults = .standard, sample: City? = nil) {
         self.defaults = defaults
         // A missing or broken saved value just means "no home city": it can never crash.
         // `savedCity` is a plain local copy: Swift doesn't let us read `city` until every property has a value.
         let savedCity = defaults.data(forKey: cityKey).flatMap { try? JSONDecoder().decode(City.self, from: $0) }
-        city = savedCity
-        isPickedByHand = savedCity != nil && defaults.bool(forKey: byHandKey)
+        city = savedCity ?? sample
+        // The sample counts as picked by hand, so the phone's location doesn't replace it.
+        isPickedByHand = savedCity == nil ? sample != nil : defaults.bool(forKey: byHandKey)
     }
 
     /// Saves a new home city. `byHand` is true when it was chosen in Settings.

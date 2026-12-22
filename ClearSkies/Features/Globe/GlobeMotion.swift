@@ -11,7 +11,9 @@ import RealityKit
 @Observable
 final class GlobeMotion {
     /// Where the globe points when it isn't turning by itself.
-    var base = GlobeCamera.centered(onLat: 0.5, lng: 114)    // Borneo
+    var base = GlobeMotion.opening
+    /// The app opens on London, sitting a little above the middle so the tropics show too.
+    static let opening = GlobeCamera.centered(onLat: 51.5, lng: -0.13, tilt: -0.3)
     var autoTurning = true
     var autoStart = Date()
     var size: CGSize = .zero

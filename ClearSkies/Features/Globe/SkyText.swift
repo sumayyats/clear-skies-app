@@ -16,7 +16,7 @@ enum SkyText {
         return "\(sample)\(sky.condition.spokenName) in \(sky.city), \(CountryFlag.name(for: sky.countryCode)), \(postedAgo(sky.createdAt))"
     }
 
-    /// "About 120 km from Kuching": how far a sky is from your home city (Settings > Home city).
+    /// "About 120 km from London": how far a sky is from your home city (Settings > Home city).
     /// Nil when you haven't set a home city, so the line simply doesn't show.
     /// Both points are city centres, so the number is rounded: to the nearest km under 100 km,
     /// to the nearest 10 km above that. Under 5 km means it's your own city.

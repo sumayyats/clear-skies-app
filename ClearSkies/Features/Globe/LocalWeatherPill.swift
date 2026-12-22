@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The pill at the top of the globe. It shows the weather in YOUR city, like "Kuching  31° Cloudy".
+// The pill at the top of the globe. It shows the weather in YOUR city, like "London  8° Cloudy".
 // Before you've shared your location it says "Use my location" (tap to allow).
 
 struct LocalWeatherPill: View {

@@ -34,12 +34,17 @@ struct GlobeScreen: View {
     var body: some View {
         ZStack {
             SceneBackground()
+            // Home stays in place under the list, so the globe is exactly as you left it.
+            home
+                .allowsHitTesting(!showList)
+                .accessibilityHidden(showList)
             if showList {
-                SkyListView(skies: skies, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
-                            onClose: { showList = false })
-                    .transition(.opacity)
-            } else {
-                home.transition(.opacity)
+                ZStack {
+                    SceneBackground()
+                    SkyListView(skies: skies, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
+                                onClose: { showList = false })
+                }
+                .transition(.opacity)
             }
             if skies.isEmpty && map == nil { emptyState }
         }
@@ -83,6 +88,18 @@ struct GlobeScreen: View {
 
     private var home: some View {
         ZStack {
+            // The globe stays underneath the map and rests there (see `isActive` in GlobeView).
+            ZStack {
+                sparkles
+                GlobeView(skies: skies, onOpen: openGroup,
+                          onCloser: { lat, lng in map = MapFocus(lat: lat, lng: lng, span: 12) },
+                          onList: { showList = true },
+                          isActive: map == nil && !showList, lookAt: globeFocus)
+                    .padding(.bottom, 129)       // puts the globe's middle where Figma has it
+            }
+            .allowsHitTesting(map == nil)
+            .accessibilityHidden(map != nil)
+
             if let map {
                 PlaceMapView(skies: skies, focus: map, onOpen: openGroup,
                              onLeave: { lat, lng in
@@ -90,13 +107,6 @@ struct GlobeScreen: View {
                                  self.map = nil
                              },
                              onList: { showList = true })
-                    .transition(.opacity)
-            } else {
-                sparkles
-                GlobeView(skies: skies, onOpen: openGroup,
-                          onCloser: { lat, lng in map = MapFocus(lat: lat, lng: lng, span: 12) },
-                          onList: { showList = true }, focus: $globeFocus)
-                    .padding(.bottom, 129)       // puts the globe's middle where Figma has it
                     .transition(.opacity)
             }
         }

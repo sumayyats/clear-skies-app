@@ -39,6 +39,8 @@ final class AppEnvironment {
         let seed = AppConfig.showSampleSkies ? Sky.samples() : []
         return AppEnvironment(
             skies: MockSkyRepository(skies: seed, blocks: blocks, autoApprove: true),
-            blocks: blocks, isMockMode: true)
+            blocks: blocks,
+            homeCity: HomeCityStore(sample: AppConfig.showSampleSkies ? .sampleHome : nil),
+            isMockMode: true)
     }
 }

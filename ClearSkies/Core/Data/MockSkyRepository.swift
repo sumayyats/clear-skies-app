@@ -71,6 +71,11 @@ private enum SamplePhoto: String {
     case cloudy = "SamplePhotoCloudy", clear = "SamplePhotoClear", red = "SamplePhotoRed", haze = "SamplePhotoHaze"
 }
 
+extension City {
+    /// The home city while the app runs with sample skies, until you choose your own.
+    static let sampleHome = City(name: "London", region: "England", countryCode: "GB", lat: 51.5074, lng: -0.1278)
+}
+
 extension Sky {
     static func samples(now: Date = Date()) -> [Sky] {
         func make(_ city: String, _ region: String, _ cc: String, _ lat: Double, _ lng: Double,
@@ -93,7 +98,6 @@ extension Sky {
             make("Palembang", "South Sumatra", "ID", -2.98, 104.78, .smokeOrAsh, hoursAgo: 50, photo: .haze),
             make("Singapore", "", "SG", 1.35, 103.82, .haze, hoursAgo: 9, photo: .haze),
             make("Kuala Lumpur", "Kuala Lumpur", "MY", 3.14, 101.69, .haze, hoursAgo: 12, photo: .haze),
-            make("Kuching", "Sarawak", "MY", 1.55, 110.34, .clear, hoursAgo: 20, photo: .clear),
             make("Jayapura", "Papua", "ID", -2.53, 140.72, .clear, hoursAgo: 70, photo: .red),
             make("Jakarta", "Jakarta", "ID", -6.21, 106.85, .haze, hoursAgo: 1, photo: .haze),
             make("Sydney", "New South Wales", "AU", -33.87, 151.21, .clear, hoursAgo: 40, photo: .red),

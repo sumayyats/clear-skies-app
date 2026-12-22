@@ -2,7 +2,7 @@ import SwiftUI
 
 // The interactive globe: the 3D ball (GlobeSceneView) with SwiftUI pins floating on top.
 //  - Drag to turn it, pinch to zoom, tap a photo bubble. Going closer than the globe can opens the map.
-//  - It opens on Borneo, tipped a little, and slowly turns by itself until you touch it.
+//  - It opens on London and slowly turns by itself until you touch it.
 //    Auto-turn is OFF when Reduce Motion is on, and comes back 5 seconds after you let go.
 //  - Pins are SwiftUI views (not 3D objects) so they stay crisp, cute, 44pt tappable and
 //    readable by VoiceOver. RealityKit tells us exactly where each city is on screen.
@@ -14,8 +14,11 @@ struct GlobeView: View {
     /// Called when the person wants to go closer than the globe can: time for the map.
     var onCloser: (_ lat: Double, _ lng: Double) -> Void
     var onList: () -> Void
-    /// Set this to fly the globe to a place (used by search).
-    @Binding var focus: GlobeFocus?
+    /// False while the map or the list covers the globe. It then rests, but is never thrown away:
+    /// a rebuilt 3D view could freeze while the photo bubbles kept moving.
+    var isActive = true
+    /// A new value puts the globe there at once (used when you come back from the map).
+    var lookAt: GlobeFocus?
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.globeTheme) private var theme
@@ -61,23 +64,23 @@ struct GlobeView: View {
             .onAppear {
                 motion.size = geo.size
                 updateTargets()
-                if let start = focus {
-                    // Coming back from the map: start where the map was, without spinning away.
-                    motion.base = .centered(onLat: start.lat, lng: start.lng, tilt: 0, zoom: 2)
-                    motion.autoTurning = false
-                    focus = nil
-                } else if reduceMotion {
-                    motion.autoTurning = false
-                } else {
-                    motion.resumeAutoTurn()
-                }
+                if reduceMotion { motion.autoTurning = false } else { motion.resumeAutoTurn() }
             }
             .onChange(of: geo.size) { motion.size = geo.size }
             .onChange(of: theme) { motion.needsProjection = true }
-            .onChange(of: focus) { _, new in
+            .onChange(of: lookAt) { _, new in
                 guard let new else { return }
-                flyTo(lat: new.lat, lng: new.lng)
-                focus = nil
+                motion.freeze()
+                motion.base = .centered(onLat: new.lat, lng: new.lng, tilt: 0, zoom: 2)
+                scheduleResume()
+            }
+            .onChange(of: isActive) { _, active in
+                if active {
+                    scheduleResume()
+                } else {
+                    resumeTask?.cancel()
+                    motion.freeze()
+                }
             }
             .onChange(of: skies.map(\.id)) { updateTargets() }
         }
@@ -200,7 +203,7 @@ struct GlobeView: View {
         motion.isTouched = drag != nil || zoomStart != nil     // one finger may still be down
         guard !motion.isTouched else { return }
         // Once you've zoomed in to pick an area, the globe stays put (turning would slide pins from under your finger).
-        guard !reduceMotion, motion.base.zoom <= 1.3 else { return }
+        guard isActive, !reduceMotion, motion.base.zoom <= 1.3 else { return }
         resumeTask = Task {
             try? await Task.sleep(for: .seconds(5))
             guard !Task.isCancelled else { return }
