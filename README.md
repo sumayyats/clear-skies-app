@@ -47,7 +47,7 @@ For smoothness, judge the globe in a **Release** build or on a real phone. Debug
 
 ## Connect the real backend (optional)
 
-1. Create a Supabase project and run `supabase/migration.sql`, then `supabase/migration_003_letters_and_conditions.sql` (see `supabase/README.md`).
+1. Create a Supabase project and run `supabase/migration.sql`, `supabase/migration_003_lock_rate_limit_functions.sql`, then `supabase/migration_004_letters_and_conditions.sql` (see `supabase/README.md`).
 2. Copy `ClearSkies/Resources/Config.example.plist` to `ClearSkies/Resources/Config.plist`.
 3. Fill in `SupabaseURL` and `SupabaseAnonKey`. Use the public anon key only, never the service-role key.
 

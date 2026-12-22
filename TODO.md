@@ -4,7 +4,7 @@
 Decided: letters are anonymous, there are no replies, no smell/visibility/mask rows, and the envelope button opens Your letters.
 - [ ] **Clear icon**: the Figma icon library has no painted Clear sun, so the app uses the line sun drawn on screen 07. Replace `SkyClear` if you paint one.
 - [ ] **Letter font**: Special Elite has no Vietnamese, Greek or Cyrillic letters. The phone swaps in another font for those. Check you are happy with that.
-- [ ] **Database**: run `supabase/migration_003_letters_and_conditions.sql` once the Supabase project exists (steps in `supabase/README.md`).
+- [ ] **Database**: run `supabase/migration_004_letters_and_conditions.sql` on the real Supabase project (it exists now, and has everything up to number 003).
 - [ ] **Air quality credit**: when air quality from Open-Meteo is added (step 4), About must also credit CAMS.
 
 ## Needed before App Store

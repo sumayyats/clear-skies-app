@@ -10,7 +10,7 @@ final class PostSkyModel {
         case capture, city, details, thanks
     }
 
-    static let noteLimit = 400      // the database allows 400 too (migration_003)
+    static let noteLimit = 400      // the database allows 400 too (migration_004)
 
     var step: Step = .capture
 

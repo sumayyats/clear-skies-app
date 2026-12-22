@@ -1,5 +1,5 @@
--- Clear Skies, update 3: ten sky conditions, longer letters, and a few extra facts per post.
--- Run this ONCE, after migration.sql: SQL Editor > New query > paste all > Run.
+-- Clear Skies, update 4: ten sky conditions, longer letters, and a few extra facts per post.
+-- Run this ONCE, after migration.sql and migration_003: SQL Editor > New query > paste all > Run.
 -- It runs as one transaction: if any line fails, nothing is changed.
 --
 -- How old skies are converted:

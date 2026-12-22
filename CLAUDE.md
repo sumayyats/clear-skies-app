@@ -61,7 +61,7 @@ ClearSkies/
   Assets.xcassets colour sets (light+dark), Orangi poses, Flags/ (248 circle flags as SVG)
 ClearSkiesTests/
 Tools/            scripts that made the globe texture (run with `swift Tools/paint_globe.swift <geojson> <out.png>`)
-supabase/         migration.sql, then migration_003 (ten conditions, 400-character letters), README.md
+supabase/         migration.sql, then migration_003 (locks two helper functions) and migration_004 (ten conditions, 400-character letters), README.md
 ```
 
 ## Commands
