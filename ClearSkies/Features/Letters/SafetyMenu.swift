@@ -46,7 +46,6 @@ struct SafetyMenu<Label: View>: View {
     }
 
     private func block() async {
-        env.blocks.remember(city: sky.city, for: sky.authorId)     // so Settings can say "Posted from London"
         await env.skies.block(authorID: sky.authorId)
     }
 }

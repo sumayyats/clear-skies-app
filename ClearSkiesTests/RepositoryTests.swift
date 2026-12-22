@@ -64,18 +64,14 @@ struct RepositoryTests {
         #expect(after.allSatisfy { $0.authorId != bad })
     }
 
-    @Test func blockedPeopleShowTheirCityUntilUnblocked() {
+    @Test func unblockingBringsTheirSkiesBack() async throws {
         let blocks = makeBlocks()
-        let someone = UUID(), older = UUID()
-        blocks.add(older)                                   // blocked before the app remembered cities
-        blocks.remember(city: "London", for: someone)
-        blocks.add(someone)
-        #expect(blocks.people == [.init(id: older, city: nil), .init(id: someone, city: "London")])
-
+        let someone = UUID()
+        let repo = MockSkyRepository(skies: [sky(status: .approved, author: someone)], blocks: blocks)
+        await repo.block(authorID: someone)
+        #expect(try await repo.listApproved().isEmpty)
         blocks.remove(someone)
-        #expect(blocks.people == [.init(id: older, city: nil)])
-        blocks.add(someone)
-        #expect(blocks.people.allSatisfy { $0.city == nil })   // the city was forgotten too
+        #expect(try await repo.listApproved().count == 1)
     }
 
     @Test func reportsAreRecorded() async throws {

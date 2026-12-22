@@ -35,29 +35,31 @@ struct ReportOrBlockView: View {
     }
 }
 
-/// Letters are anonymous, so everyone here is called "Blocked person". The city helps you remember who it was.
+/// Letters are anonymous and we save nothing about the person, so everyone here is just "Blocked person".
 struct BlockedPeopleView: View {
     @Environment(AppEnvironment.self) private var env
-    @State private var people: [BlockList.Person] = []
+    @State private var people: [UUID] = []
 
     var body: some View {
         CardPage(title: "Blocked people") {
             Text(people.isEmpty ? "You haven’t blocked anyone." : "Their posts are hidden on this phone.")
                 .font(.csBody)
                 .foregroundStyle(Color.csInkMuted)
-            ForEach(people) { person in
+            ForEach(people, id: \.self) { person in
                 Button { unblock(person) } label: {
-                    CardRow(picture: .icon("IconAsh"), title: Text("Blocked person"),
-                            detail: person.city.map { Text("Posted from \($0)") }, ending: .word("Unblock"))
+                    CardRow(picture: .icon("IconAsh"), title: Text("Blocked person"), ending: .word("Unblock"))
                 }
                 .buttonStyle(PressableStyle())
             }
         }
-        .onAppear { people = env.blocks.people }
+        .onAppear { people = sorted }
     }
 
-    private func unblock(_ person: BlockList.Person) {
-        env.blocks.remove(person.id)
-        withAnimation { people = env.blocks.people }
+    /// Always in the same order, so rows don't jump around.
+    private var sorted: [UUID] { env.blocks.all.sorted { $0.uuidString < $1.uuidString } }
+
+    private func unblock(_ person: UUID) {
+        env.blocks.remove(person)
+        withAnimation { people = sorted }
     }
 }
