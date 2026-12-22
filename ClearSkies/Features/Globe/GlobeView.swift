@@ -22,7 +22,8 @@ struct GlobeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var motion = GlobeMotion()
-    @State private var dragStart: GlobeCamera?
+    @State private var drag: GlobeDrag?          // the spot your finger is holding
+    @State private var dragBegan: CGPoint?       // where that drag started, to recognise a new one
     @State private var zoomStart: Double?
     @State private var resumeTask: Task<Void, Never>?
     @State private var lookup: [UUID: Sky] = [:]      // id -> sky, built once per change (not every frame)
@@ -102,17 +103,25 @@ struct GlobeView: View {
     private var turnGesture: some Gesture {
         DragGesture(minimumDistance: 8)
             .onChanged { value in
-                if dragStart == nil { beginInteraction(); dragStart = motion.base }
-                guard let start = dragStart else { return }
-                // Smaller turns when zoomed in, so the ground under your finger keeps up.
-                let k = 0.006 / start.zoom
-                motion.base.yaw = start.yaw + Double(value.translation.width) * k
-                motion.base.pitch = min(1.3, max(-1.3, start.pitch + Double(value.translation.height) * k))
+                // iOS can cancel a drag without telling us (a call comes in), so also check it is the same drag.
+                if drag == nil || dragBegan != value.startLocation {
+                    beginInteraction()
+                    dragBegan = value.startLocation
+                    drag = GlobeDrag(at: value.location, camera: motion.base, size: motion.size)
+                }
+                follow(value.location)
             }
             .onEnded { _ in
-                dragStart = nil
+                drag = nil
                 scheduleResume()
             }
+    }
+
+    /// Turns the globe so the spot you're holding is under your finger (the maths is in GlobeDrag).
+    private func follow(_ finger: CGPoint) {
+        guard var held = drag else { return }
+        motion.base = held.move(to: finger, camera: motion.base, size: motion.size)
+        drag = held
     }
 
     private var zoomGesture: some Gesture {
@@ -120,6 +129,7 @@ struct GlobeView: View {
             .onChanged { value in
                 if zoomStart == nil { beginInteraction(); zoomStart = motion.base.zoom }
                 motion.base.zoom = min(Self.maxZoom, max(Self.minZoom, (zoomStart ?? 1) * value.magnification))
+                if let finger = drag?.finger { follow(finger) }     // keep holding the same spot while it grows
             }
             .onEnded { _ in
                 zoomStart = nil
@@ -182,10 +192,13 @@ struct GlobeView: View {
     private func beginInteraction() {
         resumeTask?.cancel()
         motion.freeze()
+        motion.isTouched = true
     }
 
     private func scheduleResume() {
         resumeTask?.cancel()
+        motion.isTouched = drag != nil || zoomStart != nil     // one finger may still be down
+        guard !motion.isTouched else { return }
         // Once you've zoomed in to pick an area, the globe stays put (turning would slide pins from under your finger).
         guard !reduceMotion, motion.base.zoom <= 1.3 else { return }
         resumeTask = Task {

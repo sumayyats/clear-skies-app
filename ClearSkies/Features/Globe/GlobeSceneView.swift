@@ -47,7 +47,7 @@ struct GlobeSceneView: View {
                 let now = Date()
                 let live = motion.live(at: now)
                 // Nothing moved since the last frame? Then there is nothing to update.
-                if live == applied && motion.size == appliedSize && !motion.needsProjection { return }
+                if live == applied && motion.size == appliedSize && !motion.needsProjection && !motion.projectionIsLate { return }
                 let distance = Float(live.distance(in: motion.size))
                 globe.orientation = GlobeMath.orientation(yaw: live.yaw, pitch: live.pitch)
                 camera.position = [0, 0, distance]
@@ -59,14 +59,21 @@ struct GlobeSceneView: View {
         .accessibilityHidden(true)   // pins and the list carry the information for VoiceOver
     }
 
-    /// Works out where each pin sits on screen. Only when something changed, and at most
-    /// 30 times a second, to keep the rest of the app snappy.
+    /// Works out where each pin sits on screen. Only when something changed. While the globe turns by itself
+    /// that is at most 30 times a second, to keep the app snappy; while you move it, every frame.
     private func project(live: GlobeCamera, distance: Float, now: Date, globe: Entity,
                          projector: RealityViewCameraContent) {
         if let last = motion.lastProjected, !motion.needsProjection,
-           last.camera == live, last.size == motion.size { return }
-        if let last = motion.lastProjected, !motion.needsProjection,
-           now.timeIntervalSince(last.time) < 1.0 / 30 { return }
+           last.camera == live, last.size == motion.size {
+            motion.projectionIsLate = false
+            return
+        }
+        if let last = motion.lastProjected, !motion.needsProjection, !motion.isTouched, motion.flight == nil,
+           now.timeIntervalSince(last.time) < 1.0 / 30 {
+            motion.projectionIsLate = true      // catch up on a later frame, even if the globe stops now
+            return
+        }
+        motion.projectionIsLate = false
 
         let cameraPosition = SIMD3<Float>(0, 0, distance)
         var result: [UUID: GlobeMotion.ProjectedPin] = [:]

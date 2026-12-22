@@ -39,6 +39,10 @@ final class GlobeMotion {
     /// How many times in a row nothing could be placed (RealityKit may need a moment at launch).
     @ObservationIgnored var emptyRetries = 0
     @ObservationIgnored var needsProjection = true
+    /// True while a finger is on the globe: the bubbles then update on every frame, so they stay on their cities.
+    @ObservationIgnored var isTouched = false
+    /// True when a pin update was skipped to save work, so the last movement is never missed.
+    @ObservationIgnored var projectionIsLate = false
     @ObservationIgnored var lastProjected: (camera: GlobeCamera, size: CGSize, time: Date)?
     @ObservationIgnored var subscription: EventSubscription?
 

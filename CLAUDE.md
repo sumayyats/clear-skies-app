@@ -56,7 +56,7 @@ ClearSkies/
     Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, SavedPlaces (bookmarks, on this phone), PlaceWeather (weather details + US AQI from Open-Meteo), AppEnvironment
     Models/       Sky, City, SkyCondition (the ten sky choices: name, painted icon, colour, Orangi pose)
     DesignSystem/ Colors, Typography, Spacing, CSButton styles, Glass (glass/frozen), CountryFlag, OrangiView, Chips, SceneBackground, DesignSystemPreview
-    Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering)
+    Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering), GlobeDrag (keeps the touched spot under your finger)
   Resources/      Config.example.plist, Localizable.xcstrings
   Assets.xcassets colour sets (light+dark), Orangi poses, Flags/ (248 circle flags as SVG)
 ClearSkiesTests/
