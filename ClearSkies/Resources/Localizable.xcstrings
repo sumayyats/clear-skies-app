@@ -137,9 +137,6 @@
     "Air quality not available" : {
 
     },
-    "All cities" : {
-
-    },
     "All countries" : {
 
     },
@@ -159,6 +156,9 @@
 
     },
     "Before you post" : {
+
+    },
+    "Big cities. Search to find yours." : {
 
     },
     "Block" : {
@@ -282,6 +282,12 @@
 
     },
     "Couldn't find your location" : {
+
+    },
+    "Couldn’t load the skies" : {
+
+    },
+    "Couldn’t load the skies. Try again" : {
 
     },
     "Couldn’t load the weather." : {
@@ -907,6 +913,12 @@
 
     },
     "Your sky · today" : {
+
+    },
+    "You’re offline. Check your internet connection and try again." : {
+
+    },
+    "You’re offline. Try again" : {
 
     },
     "Zoom in" : {

@@ -5,7 +5,12 @@ import SwiftUI
 struct ConditionStepView: View {
     @Bindable var model: PostSkyModel
 
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible())]
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// Two next to each other, or one per line when the text is very large.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         VStack(spacing: CSSpace.m) {

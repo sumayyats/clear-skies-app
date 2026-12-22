@@ -69,3 +69,25 @@ struct SkyRow: View {
         .accessibilityAddTraits(.isButton)
     }
 }
+
+/// "You're offline. Try again": a small white pill you can tap.
+struct LoadProblemPill: View {
+    let text: LocalizedStringKey
+    var onRetry: () -> Void
+
+    var body: some View {
+        Button(action: onRetry) {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.clockwise").foregroundStyle(Color.csPrimary).accessibilityHidden(true)
+                Text(text).foregroundStyle(Color.csInk).multilineTextAlignment(.leading)
+            }
+            .font(.csCaption)
+            .padding(.horizontal, CSSpace.m)
+            .padding(.vertical, CSSpace.xs)
+            .frame(minHeight: 44)
+            .homeSurface(in: Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityHint("Tries again")
+    }
+}

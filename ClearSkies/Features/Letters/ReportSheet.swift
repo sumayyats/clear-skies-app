@@ -105,7 +105,7 @@ struct ReportSheet: View {
             sent = true
             height = .large
         } catch {
-            problem = error.localizedDescription
+            problem = Problem.sentence(for: error)
         }
         sending = false
     }

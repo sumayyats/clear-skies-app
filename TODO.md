@@ -1,13 +1,13 @@
 # TODO (things only you can do or confirm)
 
-## New Figma design (being built in 7 steps, pausing after each)
+## New Figma design
 Decided: letters are anonymous, there are no replies, no smell/visibility/mask rows, and the envelope button opens Your letters.
 - [ ] **Clear icon**: the Figma icon library has no painted Clear sun, so the app uses the line sun drawn on screen 07. Replace `SkyClear` if you paint one.
 - [ ] **Letter font**: Special Elite has no Vietnamese, Greek or Cyrillic letters. The phone swaps in another font for those. Check you are happy with that.
 - [ ] **Database**: run `supabase/migration_004_letters_and_conditions.sql` on the real Supabase project (it exists now, and has everything up to number 003).
 - [x] **Air quality credit**: About now credits CAMS next to Open-Meteo. The place sheet sends Open-Meteo only the city's centre point.
 - [ ] **Sample photos**: the four pictures in `Assets.xcassets/SamplePhotos` come from your Figma file, and the GitHub repo is public. Confirm you may share them, or send replacements.
-- [ ] **Envelope button** on the place sheet: added together with Your letters (it has nothing to open yet).
+- [x] **Envelope button** on the place sheet opens Your letters.
 
 ## Needed before App Store
 - [ ] **Apple Developer account** (paid) and a real **bundle identifier**. The project keeps a placeholder until then.
@@ -44,7 +44,7 @@ Decided: letters are anonymous, there are no replies, no smell/visibility/mask r
 - [ ] Every article gets a Sources section with `TODO` markers. Verify or add links before release.
 
 ## Known gaps in the code so far
-- [ ] **Cities list**: `Resources/cities.json` is a STARTER list of about 70 cities (now including 15 in the United Kingdom) (Indonesia, neighbours, a few fire regions worldwide) with approximate city-centre coordinates. To be replaced with a longer GeoNames subset (CC BY 4.0), approved with the Figma plan.
+- [x] **Cities list**: `Resources/cities.json` now has about 9,300 GeoNames cities (CC BY 4.0), made by `Tools/make_cities.py`. The names and countries are GeoNames' own. Two countries on it have no flag on your Figma flag page (Israel and Kosovo), so they show the emoji flag.
 - [ ] **Camera**: the live viewfinder and taking a photo can only be tested on a real iPhone (the simulator has no camera).
 - [ ] Posting and reporting to Supabase are written but untested until your Supabase project and `Config.plist` exist.
 - [ ] Globe: test on a real older iPhone for smoothness (simulator looks smooth).
@@ -55,4 +55,4 @@ Decided: letters are anonymous, there are no replies, no smell/visibility/mask r
 - [ ] **Open-Meteo licence:** the free service is for NON-commercial use and needs the credit (already in About). If Clear Skies ever earns money, get their paid plan or switch provider.
 - [ ] **App Store privacy answers:** in App Store Connect declare *Coarse Location*, used for app functionality, not linked to you, not used for tracking. Also mention in your privacy policy that location is used once to find the nearest city and is never stored.
 - [ ] **Check the permission sentence** (Info.plist `NSLocationWhenInUseUsageDescription`, set in the project settings) matches how you want to say it.
-- [ ] Cities list is 71 cities for now (a longer GeoNames list is approved): someone far from all of them (200 km+) gets "No city near you yet". Add more cities to `cities.json` if you see that.
+- [ ] If someone gets "No city near you yet", they are more than 200 km from every city in the list. Tell me the place and I'll add it.

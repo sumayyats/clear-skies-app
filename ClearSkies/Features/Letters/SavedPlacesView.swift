@@ -145,7 +145,7 @@ private struct RemovePlaceSheet: View {
 struct AddPlaceView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var query = ""
-    @State private var search = CitySearch.loadBundled()
+    private let search = CitySearch.bundled
     @FocusState private var focused: Bool
 
     var body: some View {

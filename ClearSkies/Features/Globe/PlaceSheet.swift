@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PlaceSheet: View {
     let place: Place
+    var loadProblem: LocalizedStringKey?       // the skies couldn't be loaded, so "no skies" may not be true
     /// Called after someone was blocked, so Home can reload.
     var onBlocked: () -> Void
 
@@ -96,8 +97,13 @@ struct PlaceSheet: View {
 
     private var noSkies: some View {
         VStack(spacing: 4) {
-            Text("No skies here yet").font(.csSubtitle).foregroundStyle(Color.csInk)
-            Text("Be the first to post one.").font(.csBody).foregroundStyle(Color.csInkMuted)
+            if loadProblem != nil {
+                Text("Couldn’t load the skies").font(.csSubtitle).foregroundStyle(Color.csInk)
+                Text("Check your internet connection and try again.").font(.csBody).foregroundStyle(Color.csInkMuted)
+            } else {
+                Text("No skies here yet").font(.csSubtitle).foregroundStyle(Color.csInk)
+                Text("Be the first to post one.").font(.csBody).foregroundStyle(Color.csInkMuted)
+            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -130,7 +136,7 @@ struct PlaceSheet: View {
                 Text(SkyText.shortAgo(sky.createdAt))
                     .font(.csCaption)
                     .foregroundStyle(.white)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, CSSpace.s)
                     .frame(minWidth: 70, minHeight: 24)
                     .background(.black.opacity(0.45), in: Capsule())

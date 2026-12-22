@@ -82,7 +82,7 @@ struct PlaceSearchSheet: View {
     var onPick: (City) -> Void
 
     @State private var query = ""
-    @State private var search = CitySearch.loadBundled()
+    private let search = CitySearch.bundled
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
 

@@ -24,7 +24,6 @@ final class LocalWeatherModel {
     private(set) var lastProblem: CityLocator.Failure?
 
     let home: HomeCityStore
-    private let search = CitySearch.loadBundled()
     private let weather: WeatherProviding
 
     init(home: HomeCityStore, weather: WeatherProviding = OpenMeteoWeather()) {
@@ -42,7 +41,7 @@ final class LocalWeatherModel {
     func detect() async {
         if case .ready = state {} else { state = .locating }
         do {
-            let city = try await CityLocator.currentCity(in: search)
+            let city = try await CityLocator.currentCity(in: .bundled)
             lastProblem = nil
             home.set(city, byHand: false)
             await show(city)

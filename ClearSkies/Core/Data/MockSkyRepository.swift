@@ -17,12 +17,14 @@ final class MockSkyRepository: SkyRepository {
     }
 
     func listApproved() async throws -> [Sky] {
+        try rehearseOffline()
         skies
             .filter { $0.status == .approved && !blocks.contains($0.authorId) }
             .sorted { $0.createdAt > $1.createdAt }
     }
 
     func create(_ draft: NewSky) async throws {
+        try rehearseOffline()
         // Keep the photo in a temporary file so the sheet and list can show it.
         let path = "mock-\(UUID().uuidString).jpg"
         try? draft.photoJPEG.write(to: Self.photoFolder.appendingPathComponent(path))
@@ -47,7 +49,16 @@ final class MockSkyRepository: SkyRepository {
     }
 
     func report(skyID: UUID, reason: String) async throws {
+        try rehearseOffline()
         reports.append((skyID, reason))
+    }
+
+    /// To see the "You're offline" messages with sample data: start the app with the argument `-rehearseOffline`
+    /// (Xcode: Product > Scheme > Edit Scheme > Run > Arguments). Only in builds from Xcode.
+    private func rehearseOffline() throws {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-rehearseOffline") { throw URLError(.notConnectedToInternet) }
+        #endif
     }
 
     func block(authorID: UUID) async {

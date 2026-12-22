@@ -56,11 +56,11 @@ ClearSkies/
     Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, SavedPlaces (bookmarks, on this phone), PlaceWeather (weather details + US AQI from Open-Meteo), AppEnvironment
     Models/       Sky, City, SkyCondition (the ten sky choices: name, painted icon, colour, Orangi pose)
     DesignSystem/ Colors, Typography, Spacing, CSButton styles, CardRow + SheetPage (the white cards and page shapes in Settings), Glass (glass/frozen), CountryFlag, OrangiView, Chips, SceneBackground, DesignSystemPreview
-    Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering), GlobeDrag (keeps the touched spot under your finger)
+    Utilities/    ImageProcessor (resize + strip metadata), CitySearch (about 9,300 bundled cities, use `CitySearch.bundled`), Problem (friendly error sentences, "You're offline"), GlobeMath (projection + clustering), GlobeDrag (keeps the touched spot under your finger)
   Resources/      Config.example.plist, Localizable.xcstrings
   Assets.xcassets colour sets (light+dark), Orangi poses, Flags/ (248 circle flags as SVG)
 ClearSkiesTests/
-Tools/            scripts that made the globe texture (run with `swift Tools/paint_globe.swift <geojson> <out.png>`)
+Tools/            `make_flat_globe_textures.py` (globe textures) and `make_cities.py` (Resources/cities.json from GeoNames; how to run is at the top of each file)
 supabase/         migration.sql, then migration_003 (locks two helper functions) and migration_004 (ten conditions, 400-character letters), README.md
 ```
 
@@ -72,6 +72,8 @@ xcodebuild -project ClearSkies.xcodeproj -scheme ClearSkies -destination 'platfo
 xcodebuild test -project ClearSkies.xcodeproj -scheme ClearSkies -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
+
+To see the offline messages with sample data, start the app with the argument `-rehearseOffline` (Xcode: Product > Scheme > Edit Scheme > Run > Arguments).
 
 ## Design system in the current code (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
 - Brand system page `4:54`, Orangi page `0:1`, Orangi poses `22:511`, country flags `12:331`.

@@ -2,14 +2,14 @@ import SwiftUI
 
 // Settings > Home city (Figma 18). Pick the city the weather pill shows and the "km away" line measures from.
 //  - "Use my location": finds your nearest listed city once (your exact position is thrown away).
-//  - Or search / scroll the list and tap a city. A city picked by hand stays put, even when you travel.
+//  - Or search, or pick one of the big cities. A city picked by hand stays put, even when you travel.
 //  - "Remove home city" forgets it; the pill goes back to "Use my location".
 // City level only, saved on this phone only.
 
 struct HomeCityView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var query = ""
-    @State private var search = CitySearch.loadBundled()
+    private let search = CitySearch.bundled
     @State private var locating = false
     @State private var message: String?      // a kind sentence when "Use my location" didn't work
     @State private var picked = 0            // bumps on every pick, for the haptic
@@ -25,11 +25,8 @@ struct HomeCityView: View {
                 if let home { card(home, chosen: true) }
                 locationButton
                 if let message { note(Text(message)) }
-                note(Text("All cities"))
-                // "Lazy" = a row is only made when you scroll to it.
-                LazyVStack(spacing: CSSpace.s) {
-                    ForEach(allCities) { city in button(city) }
-                }
+                note(Text("Big cities. Search to find yours."))
+                ForEach(bigCities) { city in button(city) }
                 if home != nil { removeButton }
             } else {
                 let results = search.search(query, limit: 50)
@@ -40,11 +37,8 @@ struct HomeCityView: View {
         .sensoryFeedback(.selection, trigger: picked)
     }
 
-    /// Every listed city from A to Z, without the one shown on top.
-    private var allCities: [City] {
-        search.cities.filter { $0 != home }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
+    /// The 20 biggest cities, without the one shown on top. (The list starts with the biggest.)
+    private var bigCities: [City] { search.cities.prefix(20).filter { $0 != home } }
 
     private func card(_ city: City, chosen: Bool) -> some View {
         CardRow(picture: .flag(city.countryCode), title: Text(verbatim: city.name),

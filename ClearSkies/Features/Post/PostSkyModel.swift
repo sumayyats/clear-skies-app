@@ -18,7 +18,7 @@ final class PostSkyModel {
     // City. Starts as your home city; tap its pill on the letter to change it.
     var cityQuery = ""
     var city: City? { didSet { if city != oldValue { weather = nil } } }
-    let search = CitySearch.loadBundled()
+    let search = CitySearch.bundled
 
     // Sky and letter
     var condition: SkyCondition?
@@ -122,7 +122,7 @@ final class PostSkyModel {
             step = .sent
             return true
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = Problem.sentence(for: error)      // your letter stays, so you can send it again
             return false
         }
     }

@@ -6,6 +6,7 @@ struct PlaceWeatherView: View {
     let city: City
 
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var weather: PlaceWeather?
     @State private var failed = false
     @State private var attempt = 0          // goes up when you tap "Try again"
@@ -95,7 +96,8 @@ struct PlaceWeatherView: View {
     }
 
     private func details(_ weather: PlaceWeather) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: textSize.isAccessibilitySize ? 1 : 2),
+                  spacing: 10) {
             detail("Feels like", weather.feelsLikeC.map { LocalWeatherPill.temperature($0) })
             detail("Wind", weather.windKmh.map { Self.wind($0) })
             detail("Humidity", weather.humidity.map { Self.percent($0) })

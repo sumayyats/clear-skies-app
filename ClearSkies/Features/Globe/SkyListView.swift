@@ -5,6 +5,8 @@ import SwiftUI
 
 struct SkyListView: View {
     var skies: [Sky]                    // newest first
+    var problem: LocalizedStringKey?    // the skies couldn't be loaded
+    var onRetry: () -> Void = {}
     var onSelect: (Int) -> Void         // which row was tapped
     var onClose: () -> Void
 
@@ -16,6 +18,11 @@ struct SkyListView: View {
                     .foregroundStyle(Color.csInk)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, CSSpace.xxs)
+                if let problem {
+                    LoadProblemPill(text: problem, onRetry: onRetry)
+                } else if skies.isEmpty {
+                    Text("No skies here yet").font(.csBody).foregroundStyle(Color.csInkMuted)
+                }
                 ForEach(Array(skies.enumerated()), id: \.element.id) { index, sky in
                     Button { onSelect(index) } label: { SkyRow(sky: sky) }
                         .buttonStyle(PressableStyle())

@@ -16,6 +16,7 @@ struct HomeBottomBar: View {
             dock
         }
         .padding(.bottom, CSSpace.xxs)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)      // bigger would cover the globe
     }
 
     private var postButton: some View {

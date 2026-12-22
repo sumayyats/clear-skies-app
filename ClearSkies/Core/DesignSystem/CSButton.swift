@@ -60,7 +60,9 @@ struct CSButtonStyle: ButtonStyle {
             .foregroundStyle(foreground)
             .padding(.horizontal, kind == .text ? 20 : size.horizontalPadding)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .frame(height: size.height)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 6)
+            .frame(minHeight: size.height)          // grows with very large text
             .background(background(pressed: pressed), in: Capsule())
             .overlay {
                 if kind == .outline {
@@ -144,7 +146,9 @@ struct CSFloatingButtonStyle: ButtonStyle {
             .font(.csButton)
             .foregroundStyle(isEnabled ? Color.csPrimaryForeground : Color.csDisabledText)
             .padding(.horizontal, 28)
-            .frame(height: 56)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 6)
+            .frame(minHeight: 56)                   // grows with very large text
             .background(isEnabled ? (pressed ? Color.csPrimaryPressed : Color.csPrimary) : Color.csDisabledBackground, in: Capsule())
             .shadow(color: Color.csInk.opacity(isEnabled ? 0.18 : 0), radius: pressed ? 6 : 14, y: pressed ? 2 : 6)
             .frame(minHeight: 44)

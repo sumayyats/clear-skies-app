@@ -10,10 +10,13 @@ struct GlobeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.globeTheme) private var theme
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var allSkies: [Sky] = []
+    @State private var hasLoaded = false       // so "No skies here yet" doesn't flash while they are on their way
+    @State private var loadProblem: LocalizedStringKey?      // the skies couldn't be loaded
     @State private var filter = GlobeFilter()
     @State private var showList = false
     @State private var place: Place?           // the place sheet
@@ -40,22 +43,24 @@ struct GlobeScreen: View {
             if showList {
                 ZStack {
                     SceneBackground()
-                    SkyListView(skies: skies, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
+                    SkyListView(skies: skies, problem: loadProblem, onRetry: retry, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
                                 onClose: { showList = false })
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityAddTraits(.isModal)       // VoiceOver stays in the list, not in Home under it
                 .transition(.opacity)
             }
-            if skies.isEmpty && map == nil { emptyState }
+            if skies.isEmpty && map == nil && hasLoaded && loadProblem == nil { emptyState }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showList)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: map == nil)
         .task { await load() }
         .task { await env.localWeather.start() }
+        // Back in the app after it went wrong? Quietly try again.
+        .onChange(of: phase) { _, new in if new == .active && loadProblem != nil { retry() } }
         .onAppear { if voiceOver { showList = true } }   // the list is easier with VoiceOver
         .sheet(item: $place) { place in
-            PlaceSheet(place: place) { Task { await load() } }
+            PlaceSheet(place: place, loadProblem: loadProblem) { Task { await load() } }
         }
         .sheet(isPresented: $showSearch) {
             PlaceSearchSheet { city in
@@ -151,8 +156,14 @@ struct GlobeScreen: View {
                              onOpen: { open(Place(city: $0, among: skies)) },
                              onSearch: { showSearch = true })
                 .environment(\.colorScheme, .light)
+            if let loadProblem {
+                LoadProblemPill(text: loadProblem, onRetry: retry)
+                    .environment(\.colorScheme, .light)
+            }
         }
         .padding(.horizontal, CSSpace.m)
+        // Bigger text than this would cover the globe. The list has no limit.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// The two gold sparkles beside the globe. Decoration only.
@@ -218,7 +229,20 @@ struct GlobeScreen: View {
     }
 
     private func load() async {
-        allSkies = (try? await env.skies.listApproved()) ?? []
+        do {
+            allSkies = try await env.skies.listApproved()
+            loadProblem = nil
+        } catch {
+            if Task.isCancelled { return }
+            // The skies you already had stay on the globe.
+            loadProblem = Problem.isOffline(error) ? "You’re offline. Try again" : "Couldn’t load the skies. Try again"
+        }
+        hasLoaded = true
+    }
+
+    private func retry() {
+        Task { await load() }
+        Task { await env.localWeather.start() }
     }
 }
 

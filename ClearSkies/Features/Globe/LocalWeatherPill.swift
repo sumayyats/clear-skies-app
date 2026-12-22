@@ -43,12 +43,12 @@ struct LocalWeatherPill: View {
             Text(city.name)
                 .font(.system(.body, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.csInk)
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.7)
             if let weather {
                 Text("\(Self.temperature(weather.temperatureC)) \(weather.name)")
                     .font(.csBody)
                     .foregroundStyle(Color.csInk)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
         case .denied:
             Image(systemName: "location.slash.fill").foregroundStyle(Color.csInkMuted)
@@ -66,7 +66,7 @@ struct LocalWeatherPill: View {
         Text(key)
             .font(.csButton)
             .foregroundStyle(Color.csInk)
-            .lineLimit(1)
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     /// "31°" in the unit your region uses (Celsius or Fahrenheit).

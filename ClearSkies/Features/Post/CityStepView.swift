@@ -57,7 +57,7 @@ struct CityPickerSheet: View {
                     .submitLabel(.search)
             }
             .padding(.horizontal, 18)
-            .frame(height: 56)
+            .frame(minHeight: 56)
             .background(Color.csBackground, in: RoundedRectangle(cornerRadius: CSRadius.input, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: CSRadius.input, style: .continuous)
                 .strokeBorder(searching ? Color.csPrimary : Color.csBorder, lineWidth: 2))
