@@ -58,23 +58,141 @@ struct LocalWeatherModelTests {
         func current(lat: Double, lng: Double) async throws -> CityWeather { CityWeather(temperatureC: 30, sky: .rainy) }
     }
 
+    private let kuching = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.55, lng: 110.36)
+    private let pontianak = City(name: "Pontianak", region: "West Kalimantan", countryCode: "ID", lat: -0.03, lng: 109.34)
+    private let rainy = CityWeather(temperatureC: 30, sky: .rainy)
+
+    private func makeModel(_ defaults: UserDefaults) -> LocalWeatherModel {
+        LocalWeatherModel(home: HomeCityStore(defaults: defaults), weather: FakeWeather(), refreshesLocation: false)
+    }
+
     @Test func startsIdleUntilTheUserTaps() {
-        #expect(LocalWeatherModel(weather: FakeWeather(), defaults: freshDefaults()).state == .idle)
+        #expect(makeModel(freshDefaults()).state == .idle)
     }
 
     @Test func showsTheRememberedCityAndItsWeather() async {
         let defaults = freshDefaults()
-        let kuching = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.55, lng: 110.36)
+        // Saved the way older versions of the app saved it (same "homeCity" key).
         defaults.set(try? JSONEncoder().encode(kuching), forKey: "homeCity")
-        let model = LocalWeatherModel(weather: FakeWeather(), defaults: defaults, refreshesLocation: false)
+        let model = makeModel(defaults)
         #expect(model.state == .ready(kuching, nil))
         await model.start()
-        #expect(model.state == .ready(kuching, CityWeather(temperatureC: 30, sky: .rainy)))
+        #expect(model.state == .ready(kuching, rainy))
     }
 
     @Test func aCorruptSavedCityIsIgnored() {
         let defaults = freshDefaults()
         defaults.set(Data("junk".utf8), forKey: "homeCity")
-        #expect(LocalWeatherModel(weather: FakeWeather(), defaults: defaults).state == .idle)
+        #expect(makeModel(defaults).state == .idle)
+    }
+
+    @Test func choosingACityShowsItsWeatherAndSavesIt() async {
+        let defaults = freshDefaults()
+        let model = makeModel(defaults)
+        await model.choose(pontianak)
+        #expect(model.state == .ready(pontianak, rainy))
+        #expect(model.home.city == pontianak)
+        #expect(model.home.isPickedByHand)
+        // A fresh launch still shows it.
+        #expect(makeModel(defaults).state == .ready(pontianak, nil))
+    }
+
+    @Test func switchingCitiesReplacesTheOldOne() async {
+        let model = makeModel(freshDefaults())
+        await model.choose(kuching)
+        await model.choose(pontianak)
+        #expect(model.state == .ready(pontianak, rainy))
+    }
+
+    @Test func forgettingGoesBackToUseMyLocation() async {
+        let defaults = freshDefaults()
+        let model = makeModel(defaults)
+        await model.choose(kuching)
+        model.forget()
+        #expect(model.state == .idle)
+        #expect(model.home.city == nil)
+        #expect(makeModel(defaults).state == .idle)
+    }
+}
+
+struct HomeCityStoreTests {
+    private func freshDefaults() -> UserDefaults {
+        let name = "test-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    private let kuching = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.55, lng: 110.36)
+
+    @Test func emptyByDefault() {
+        let store = HomeCityStore(defaults: freshDefaults())
+        #expect(store.city == nil)
+        #expect(!store.isPickedByHand)
+    }
+
+    @Test func remembersTheCityAndHowItWasSet() {
+        let defaults = freshDefaults()
+        HomeCityStore(defaults: defaults).set(kuching, byHand: true)
+        let again = HomeCityStore(defaults: defaults)
+        #expect(again.city == kuching)
+        #expect(again.isPickedByHand)
+
+        again.set(kuching, byHand: false)
+        #expect(!HomeCityStore(defaults: defaults).isPickedByHand)
+    }
+
+    @Test func clearForgetsEverything() {
+        let defaults = freshDefaults()
+        let store = HomeCityStore(defaults: defaults)
+        store.set(kuching, byHand: true)
+        store.clear()
+        #expect(store.city == nil)
+        #expect(HomeCityStore(defaults: defaults).city == nil)
+        #expect(!HomeCityStore(defaults: defaults).isPickedByHand)
+    }
+
+    @Test func aCityFromOlderVersionsCountsAsFoundByLocation() {
+        // Before this setting existed, only "Use my location" saved a city, under the same key.
+        let defaults = freshDefaults()
+        defaults.set(try? JSONEncoder().encode(kuching), forKey: "homeCity")
+        let store = HomeCityStore(defaults: defaults)
+        #expect(store.city == kuching)
+        #expect(!store.isPickedByHand)
+    }
+}
+
+struct DistanceFromHomeTests {
+    private let us = Locale(identifier: "en_US")
+    private let kuching = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.5535, lng: 110.3593)
+
+    private func sky(lat: Double, lng: Double) -> Sky {
+        Sky(id: UUID(), createdAt: Date(), authorId: UUID(), city: "Somewhere", region: nil, countryCode: "ID",
+            lat: lat, lng: lng, photoPath: "", hazeLevel: .clear, note: nil, aqi: nil, tags: [], status: .approved)
+    }
+
+    @Test func greatCircleDistanceIsRight() {
+        // Kuching to Pontianak is about 210 km as the crow flies.
+        let km = GeoDistance.km(lat1: 1.5535, lng1: 110.3593, lat2: -0.0263, lng2: 109.3425)
+        #expect(km > 200 && km < 220)
+        #expect(GeoDistance.km(lat1: 1, lng1: 2, lat2: 1, lng2: 2) == 0)
+    }
+
+    @Test func noHomeCityMeansNoLine() {
+        #expect(SkyText.distanceFromHome(sky(lat: 0, lng: 0), home: nil) == nil)
+    }
+
+    @Test func sameCitySaysHome() {
+        #expect(SkyText.distanceFromHome(sky(lat: 1.5535, lng: 110.3593), home: kuching, locale: us) == "In your home city")
+    }
+
+    @Test func farAwayIsRoundedToTensOfKm() {
+        // Pontianak is about 209 km from Kuching, shown as 210.
+        #expect(SkyText.distanceFromHome(sky(lat: -0.0263, lng: 109.3425), home: kuching, locale: us) == "About 210 km from Kuching")
+    }
+
+    @Test func nearbyIsRoundedToWholeKm() {
+        // About 0.2° of latitude north of Kuching: roughly 22 km.
+        #expect(SkyText.distanceFromHome(sky(lat: 1.7535, lng: 110.3593), home: kuching, locale: us) == "About 22 km from Kuching")
     }
 }
