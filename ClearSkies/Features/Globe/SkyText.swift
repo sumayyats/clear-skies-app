@@ -29,12 +29,26 @@ enum SkyText {
         return String(localized: "About \(number) km from \(home.name)")
     }
 
-    /// AQI number to the well-known US AQI category names used in our chips.
+    /// The short version for photos and lists: "Just now", "5m ago", "2h ago", "Yesterday", "3d ago".
+    static func shortAgo(_ date: Date, now: Date = Date()) -> String {
+        let minutes = Int(now.timeIntervalSince(date) / 60)
+        switch minutes {
+        case ..<1: return String(localized: "Just now")
+        case ..<60: return String(localized: "\(minutes)m ago")
+        case ..<(24 * 60): return String(localized: "\(minutes / 60)h ago")
+        case ..<(48 * 60): return String(localized: "Yesterday")
+        default: return String(localized: "\(minutes / (24 * 60))d ago")
+        }
+    }
+
+    /// AQI number to its US AQI level.
     static func airQualityLevel(for aqi: Int) -> AirQualityLevel {
         switch aqi {
         case ..<51: .good
         case 51...100: .moderate
-        case 101...200: .unhealthy
+        case 101...150: .sensitive
+        case 151...200: .unhealthy
+        case 201...300: .veryUnhealthy
         default: .hazardous
         }
     }

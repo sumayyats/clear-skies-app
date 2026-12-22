@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The interactive globe: the 3D ball (GlobeSceneView) with SwiftUI pins floating on top.
-//  - Drag to turn it, pinch to zoom, tap a pin (or a cluster bubble).
+//  - Drag to turn it, pinch to zoom, tap a photo bubble. Going closer than the globe can opens the map.
 //  - It opens on Borneo, tipped a little, and slowly turns by itself until you touch it.
 //    Auto-turn is OFF when Reduce Motion is on, and comes back 5 seconds after you let go.
 //  - Pins are SwiftUI views (not 3D objects) so they stay crisp, cute, 44pt tappable and
@@ -9,12 +9,13 @@ import SwiftUI
 
 struct GlobeView: View {
     var skies: [Sky]
-    /// Called with the skies to play as stories (one for a single pin, several for a bubble).
-    var onOpen: (StoryReel) -> Void
+    /// Called with the skies of the place that was tapped (newest first).
+    var onOpen: ([Sky]) -> Void
+    /// Called when the person wants to go closer than the globe can: time for the map.
+    var onCloser: (_ lat: Double, _ lng: Double) -> Void
+    var onList: () -> Void
     /// Set this to fly the globe to a place (used by search).
     @Binding var focus: GlobeFocus?
-    /// An extra button shown under the zoom buttons (the list toggle).
-    var extra: AnyView = AnyView(EmptyView())
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.globeTheme) private var theme
@@ -34,7 +35,7 @@ struct GlobeView: View {
                 // A new theme means a new texture: .id rebuilds the 3D view (the camera is kept in `motion`).
                 GlobeSceneView(motion: motion, textureName: theme.textureName)
                     .id(theme)
-                GlobeShading(motion: motion, size: geo.size, isDark: theme.isDark)
+                GlobeShading(motion: motion, size: geo.size, theme: theme)
                 // Pins redraw ~30 times a second while the globe moves. They live in their own view
                 // so ONLY they redraw, not the 3D view, shading and gestures.
                 PinsLayer(motion: motion, lookup: lookup, onOpen: onOpen, zoomIn: zoomIn)
@@ -44,32 +45,31 @@ struct GlobeView: View {
             .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.07),
                                          .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
                                  startPoint: .top, endPoint: .bottom))
-            // Zoom buttons in the corner (outside the fade, so they never dim).
+            // Zoom and list buttons in the corner (outside the fade, so they never dim).
             .overlay(alignment: .bottomTrailing) {
-                VStack(spacing: CSSpace.xs) {
-                    Button { zoomStep(by: 1.5) } label: { Image(systemName: "plus.magnifyingglass") }
-                        .buttonStyle(CSGlassButtonStyle())
-                        .disabled(motion.base.zoom >= Self.maxZoom - 0.05)
-                        .accessibilityLabel("Zoom in")
-                    Button { zoomStep(by: 1 / 1.5) } label: { Image(systemName: "minus.magnifyingglass") }
-                        .buttonStyle(CSGlassButtonStyle())
-                        .disabled(motion.base.zoom <= Self.buttonMinZoom + 0.05)
-                        .accessibilityLabel("Zoom out")
-                    extra
-                }
-                .padding(.trailing, CSSpace.m)
-                .padding(.bottom, CSSpace.xs)
+                ZoomControls(canZoomOut: motion.base.zoom > Self.buttonMinZoom + 0.05,
+                             onZoomIn: { zoomStep(by: 1.5) }, onZoomOut: { zoomStep(by: 1 / 1.5) }, onList: onList)
+                    .padding(.trailing, 13)
             }
             .contentShape(Rectangle())
             // One combined gesture: drag to turn AND pinch to zoom, together, any time. High priority so a
             // pin or bubble button under your fingers can't swallow it. A quick tap still opens the pin,
             // because the drag only starts after your finger has moved a little.
             .highPriorityGesture(SimultaneousGesture(zoomGesture, turnGesture))
-            .background { GlobeShadow(motion: motion, size: geo.size) }
+            .background { GlobeGlow(motion: motion, size: geo.size, theme: theme) }
             .onAppear {
                 motion.size = geo.size
                 updateTargets()
-                if reduceMotion { motion.autoTurning = false } else { motion.resumeAutoTurn() }
+                if let start = focus {
+                    // Coming back from the map: start where the map was, without spinning away.
+                    motion.base = .centered(onLat: start.lat, lng: start.lng, tilt: 0, zoom: 2)
+                    motion.autoTurning = false
+                    focus = nil
+                } else if reduceMotion {
+                    motion.autoTurning = false
+                } else {
+                    motion.resumeAutoTurn()
+                }
             }
             .onChange(of: geo.size) { motion.size = geo.size }
             .onChange(of: theme) { motion.needsProjection = true }
@@ -123,24 +123,29 @@ struct GlobeView: View {
             }
             .onEnded { _ in
                 zoomStart = nil
-                scheduleResume()
+                if motion.base.zoom >= Self.maxZoom - 0.05 { goCloser() } else { scheduleResume() }
             }
     }
 
     /// The corner buttons: zoom a step in or out, smoothly.
     private func zoomStep(by factor: Double) {
         let from = motion.live(at: Date())
+        if factor > 1, from.zoom >= Self.mapZoom { motion.freeze(); goCloser(); return }
         var to = from
         to.zoom = min(Self.maxZoom, max(Self.buttonMinZoom, from.zoom * factor))
         fly(from: from, to: to)
     }
 
     /// Tapping a bubble of several places zooms in on it, so you can pick the exact area.
-    /// Returns false once you're as close as we go (then the preview opens instead).
-    private func zoomIn(lat: Double, lng: Double) -> Bool {
-        guard motion.base.zoom < 2.5 else { return false }   // two gentle steps, then the preview opens
-        flyTo(lat: lat, lng: lng)
-        return true
+    /// After two gentle steps the map takes over.
+    private func zoomIn(lat: Double, lng: Double) {
+        if motion.base.zoom < Self.mapZoom { flyTo(lat: lat, lng: lng) } else { onCloser(lat, lng) }
+    }
+
+    /// Opens the map on the spot in the middle of the globe.
+    private func goCloser() {
+        let spot = motion.base.centre
+        onCloser(spot.lat, spot.lng)
     }
 
     /// Smoothly move to a place and zoom in, so you can pick a smaller area.
@@ -172,6 +177,7 @@ struct GlobeView: View {
     static let minZoom = 0.6
     static let maxZoom = 3.5
     static let buttonMinZoom = 0.7
+    static let mapZoom = 2.5        // from here, going closer opens the map
 
     private func beginInteraction() {
         resumeTask?.cancel()

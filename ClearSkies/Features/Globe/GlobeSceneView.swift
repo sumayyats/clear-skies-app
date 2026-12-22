@@ -22,7 +22,8 @@ struct GlobeSceneView: View {
             content.renderingEffects.cameraGrain = .disabled
 
             let globe = Entity()
-            var material = UnlitMaterial()
+            // No tone mapping: the globe shows exactly the colours painted in the texture.
+            var material = UnlitMaterial(applyPostProcessToneMap: false)
             if let cgImage = UIImage(named: textureName)?.cgImage,
                let texture = try? await TextureResource(image: cgImage, options: .init(semantic: .color, mipmapsMode: .allocateAndGenerateAll)) {
                 material.color = .init(tint: .white, texture: .init(texture))

@@ -16,13 +16,13 @@ import simd
 struct GlobeCamera: Equatable {
     var yaw: Double            // radians
     var pitch: Double          // radians
-    var zoom: Double = 1       // 1 = globe fills ~85% of the screen width
+    var zoom: Double = 1       // 1 = globe fills ~87% of the screen width (340 of 390 in Figma)
     static let fovY: Double = 30 * .pi / 180   // the camera's vertical field of view
 
     /// How far the camera must be so the globe appears at the size `zoom` asks for.
     func distance(in size: CGSize) -> Double {
         guard size.width > 0, size.height > 0 else { return 10 }
-        let radiusPoints = Double(size.width) * 0.42 * zoom
+        let radiusPoints = Double(size.width) * 0.436 * zoom
         let halfHeight = Double(size.height) / 2
         let angle = atan(radiusPoints / halfHeight * tan(Self.fovY / 2))
         return 1 / sin(max(angle, 0.0001))
@@ -31,6 +31,13 @@ struct GlobeCamera: Equatable {
     /// Angles that put a place in the middle of the view, tipped slightly so you see from above.
     static func centered(onLat lat: Double, lng: Double, tilt: Double = 0.12, zoom: Double = 1) -> GlobeCamera {
         GlobeCamera(yaw: -lng * .pi / 180, pitch: lat * .pi / 180 + tilt, zoom: zoom)
+    }
+
+    /// The place (in degrees) in the middle of the view: `centered` the other way round.
+    var centre: (lat: Double, lng: Double) {
+        let turned = -yaw * 180 / .pi
+        let lng = turned - 360 * ((turned + 180) / 360).rounded(.down)      // back into -180...180
+        return (max(-85, min(85, pitch * 180 / .pi)), lng)
     }
 }
 

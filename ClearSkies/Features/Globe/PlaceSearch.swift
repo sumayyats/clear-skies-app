@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Search for a city and fly the globe to it (like the search field at the top of Apple Maps).
+// Search for a city and open it (like the search field in Apple Maps).
 // It searches our bundled city list: the same cities people can pick when they post.
 
 /// The rounded search field. `onClose` adds a round X on the right (used in the preview panel).
@@ -91,7 +91,7 @@ struct PlaceSearchSheet: View {
             VStack(alignment: .leading, spacing: CSSpace.m) {
                 PlaceSearchField(text: $query, focused: $focused) { dismiss() }
                 if query.isEmpty {
-                    Text("Type a city to fly the globe there, then tap the area to see its skies.")
+                    Text("Type a city to see its skies and today’s weather.")
                         .font(.csBody)
                         .foregroundStyle(Color.csInkMuted)
                 } else {

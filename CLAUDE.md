@@ -38,7 +38,7 @@ Concept: a weather diary for anyone, anywhere. You photograph your sky like a po
 ## Stack
 - Swift + SwiftUI, iPhone only, portrait only, **minimum iOS 18**. Xcode 27. Native components first (TabView, sheets with detents, ShareLink, PhotosPicker, materials). Do not build replacements for system chrome.
 - Small MVVM with `@Observable`.
-- Globe: **RealityKit** sphere wearing a painted texture (`GlobeClearDay`, made from Natural Earth 110m land by `Tools/paint_globe.swift` + `Tools/boost_texture.swift`; the theme textures come from `Tools/make_theme_textures.swift`). Pins and clusters are SwiftUI views placed with `GlobeMath` (same rotation as the 3D ball), so they stay crisp, tappable and VoiceOver-friendly. If you change the texture, check `GlobeMath.textureYawOffset` (Borneo pins must sit on Borneo). List view is the fallback. No deprecated APIs (no SceneKit).
+- Globe: **RealityKit** sphere wearing a flat painted texture (one per theme, made from Natural Earth 110m land by `python3 Tools/make_flat_globe_textures.py ne_110m_land.geojson`). Pins and clusters are SwiftUI views placed with `GlobeMath` (same rotation as the 3D ball), so they stay crisp, tappable and VoiceOver-friendly. If you change the texture, check `GlobeMath.textureYawOffset` (Borneo pins must sit on Borneo). List view is the fallback. No deprecated APIs (no SceneKit).
 - Weather pill (top of the globe): `LocalWeatherModel` + `OpenMeteoWeather` (free, no key, CC BY 4.0, credited in About). Replaced the old colour legend.
 - Backend: **Supabase** (Postgres + Storage + anonymous sign-in). Real repository talks to Supabase; **mock mode** (in-memory) runs when `Config.plist` is missing.
 - Tests: Swift Testing in `ClearSkiesTests`. Run with Cmd+U or the command below.
@@ -51,9 +51,9 @@ Xcode 27 plain-text project: `ClearSkies.xcodeproj/project.xcproj`. Folders `Cle
 ```
 ClearSkies/
   App/            ClearSkiesApp, RootView (opens straight on the globe; no tab bar until Learn/Frame are ready, they sit in Settings as "coming soon")
-  Features/       Globe (a bubble shows ONE icon for the majority sky condition; tap opens AreaPreviewSheet (zoom button first, fitted summary + "See full information"), then StoryViewer full screen; the orange number = skies you haven't watched, tracked on device by SeenSkies), Post (full screen: CaptureStepView = camera in a polaroid + swipeable sky-tag pill on the photo (HazeSwiper.swift), then City, then optional Details with paper-plane send; Camera/CameraService), Learn, Frame, Themes (4 themes: Clear Day, Haze, Night, Golden Hour; ThemeStore remembers the choice; Night turns the app dark), Settings (Home city: `HomeCityView`, saved by `HomeCityStore`; feeds the weather pill via `LocalWeatherModel` and the "About 120 km from Kuching" line via `SkyText.distanceFromHome`)
+  Features/       Globe (Home. `GlobeScreen` puts it together; `GlobeView` = the ball, `PlaceMapView` = Apple Maps once you zoom in close or open a place, zooming far out returns to the globe; `StoryBubble` = photo bubble, orange ring + number = skies you haven't watched, tracked on device by SeenSkies; tap opens `PlaceSheet` (photos, weather, latest skies), a photo there opens StoryViewer; `HomeBottomBar` = Post, search, filter; `SkyListView` = the list), Post (full screen: CaptureStepView = camera in a polaroid + swipeable sky-tag pill on the photo (HazeSwiper.swift), then City, then optional Details with paper-plane send; Camera/CameraService), Learn, Frame, Themes (4 themes: Clear Day, Haze, Night, Golden Hour; ThemeStore remembers the choice; Night turns the app dark), Settings (Home city: `HomeCityView`, saved by `HomeCityStore`; feeds the weather pill via `LocalWeatherModel` and the "About 120 km from Kuching" line via `SkyText.distanceFromHome`)
   Core/
-    Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, AppEnvironment
+    Data/         SkyRepository (protocol), Mock + Supabase implementations, AppConfig, BlockList, SavedPlaces (bookmarks, on this phone), PlaceWeather (weather details + US AQI from Open-Meteo), AppEnvironment
     Models/       Sky, City, SkyCondition (the ten sky choices: name, painted icon, colour, Orangi pose)
     DesignSystem/ Colors, Typography, Spacing, CSButton styles, Glass (glass/frozen), CountryFlag, OrangiView, Chips, SceneBackground, DesignSystemPreview
     Utilities/    ImageProcessor (resize + strip metadata), CitySearch, GlobeMath (projection + clustering)
@@ -84,7 +84,7 @@ In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
 - Flags: `CountryFlag(code:)` uses `flag-xx` SVGs from the Figma flag page; emoji only if missing. Palestine is `PS`.
 
 ## Globe performance notes
-- Zoom: +/− buttons in the corner, double-tap, pinch (0.6–3×). Tapping a bubble of several places zooms in two gentle steps, then opens the preview. Keep decoration views (shading, shadow) from changing the globe's layout size: an oversized child once pushed the whole ball off-centre.
+- Zoom: +/− buttons in the corner, pinch (0.6–3.5×). Tapping a bubble of several places zooms in two gentle steps, then opens the map. Keep decoration views (shading, shadow) from changing the globe's layout size: an oversized child once pushed the whole ball off-centre.
 - Pins live in their own view (`PinsLayer`) so the ~30 updates a second only redraw pins, not the 3D view. No endless pin animations. Gestures sit on the whole globe (a drag that starts on a pin still turns it). Judge smoothness in a **Release** build or on a real phone: Debug builds (Xcode's default Run) are much slower.
 
 ## Rules from the brief

@@ -5,7 +5,7 @@ import SwiftUI
 
 struct LocalWeatherPill: View {
     var model: LocalWeatherModel
-    var onFocus: (City) -> Void      // fly the globe to the city
+    var onOpen: (City) -> Void       // open the city: its skies and weather
     var onSearch: () -> Void         // no city nearby: open the search instead
 
     @Environment(\.openURL) private var openURL
@@ -14,11 +14,10 @@ struct LocalWeatherPill: View {
         Button(action: tapped) {
             HStack(spacing: 8) { content }
                 .padding(.horizontal, 16)
-                .frame(minHeight: 44)
-                .csGlass(in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.csRim, lineWidth: 1.5))
+                .frame(minHeight: 48)
+                .homeSurface(in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle())
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
         .sensoryFeedback(.selection, trigger: model.state)
@@ -37,18 +36,18 @@ struct LocalWeatherPill: View {
             label("Finding your city…")
         case .ready(let city, let weather):
             if let weather {
-                ConditionIcon(condition: weather.sky, size: 28)
+                ConditionIcon(condition: weather.sky, size: 32)
             } else {
                 Image(systemName: "location.fill").foregroundStyle(Color.csPrimary)
             }
             Text(city.name)
-                .font(.system(.footnote, design: .rounded, weight: .heavy))
+                .font(.system(.body, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.csInk)
                 .lineLimit(1)
             if let weather {
                 Text("\(Self.temperature(weather.temperatureC)) \(weather.name)")
-                    .font(.system(.footnote, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.csInkMuted)
+                    .font(.csBody)
+                    .foregroundStyle(Color.csInk)
                     .lineLimit(1)
             }
         case .denied:
@@ -65,7 +64,7 @@ struct LocalWeatherPill: View {
 
     private func label(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.system(.footnote, design: .rounded, weight: .heavy))
+            .font(.csButton)
             .foregroundStyle(Color.csInk)
             .lineLimit(1)
     }
@@ -85,7 +84,7 @@ struct LocalWeatherPill: View {
         case .locating:
             break
         case .ready(let city, _):
-            onFocus(city)
+            onOpen(city)
         case .denied:
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         case .noCity:
@@ -108,7 +107,7 @@ struct LocalWeatherPill: View {
     private var hint: String {
         switch model.state {
         case .idle: String(localized: "Finds your nearest city. Your exact position is never saved.")
-        case .ready: String(localized: "Shows your city on the globe")
+        case .ready: String(localized: "Opens your city")
         case .denied: String(localized: "Opens Settings")
         case .noCity: String(localized: "Opens city search")
         case .failed: String(localized: "Tries again")

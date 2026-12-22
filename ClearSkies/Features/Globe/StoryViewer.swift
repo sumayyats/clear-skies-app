@@ -119,7 +119,7 @@ struct StoryViewer: View {
 
     private var photo: some View {
         GeometryReader { geo in
-            SkyThumb(sky: sky, url: env.skies.photoURL(for: sky), symbolSize: 110)
+            SkyThumb(sky: sky, url: env.skies.photoURL(for: sky), symbolSize: 110, pixels: 1600)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .clipped()
         }
@@ -221,7 +221,7 @@ struct StoryViewer: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: CSSpace.xs) {
-            if let note = sky.note, !note.isEmpty, !sky.isSample {
+            if let note = sky.note, !note.isEmpty {
                 Text(note)
                     .font(.csBody)
                     .foregroundStyle(.white)

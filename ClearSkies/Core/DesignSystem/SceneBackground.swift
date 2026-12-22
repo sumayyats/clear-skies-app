@@ -11,7 +11,7 @@ struct SceneBackground: View {
         LinearGradient(
             colors: theme.backdrop ?? (scheme == .dark
                 ? [CSPalette.sky800.opacity(0.8), Color.csBackground]
-                : [CSPalette.sky100, Color.csBackground, CSPalette.orangi100]),
+                : [Color(csHex: 0xDCEBF6), .white, Color(csHex: 0xFBE3CA)]),
             startPoint: .top, endPoint: .bottom)
         .ignoresSafeArea()
     }

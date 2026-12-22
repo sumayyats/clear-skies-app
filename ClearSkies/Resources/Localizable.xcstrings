@@ -1,6 +1,58 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %lld skies nearby" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld skies nearby"
+          }
+        }
+      }
+    },
+    "%@ · 1 sky nearby" : {
+
+    },
+    "%@, %lld new skies" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld new skies"
+          }
+        }
+      }
+    },
+    "%@, %lld skies" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld skies"
+          }
+        }
+      }
+    },
+    "%lldd ago" : {
+
+    },
+    "%lldh ago" : {
+
+    },
+    "%lldm ago" : {
+
+    },
     "·" : {
 
     },
@@ -17,54 +69,8 @@
     "%@, selected" : {
 
     },
-    "%@: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$lld"
-          }
-        }
-      }
-    },
     "%lld" : {
 
-    },
-    "%lld new" : {
-
-    },
-    "%lld new skies here, including %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld new skies here, including %2$@"
-          }
-        }
-      }
-    },
-    "A mix of %lld sky conditions" : {
-
-    },
-    "Mostly %@, %lld of %lld skies" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Mostly %1$@, %2$lld of %3$lld skies"
-          }
-        }
-      }
-    },
-    "%lld skies here, including %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld skies here, including %2$@"
-          }
-        }
-      }
     },
     "%lld/%lld" : {
       "localizations" : {
@@ -103,7 +109,20 @@
     "Air quality" : {
 
     },
+    "Air quality %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Air quality %1$lld · %2$@"
+          }
+        }
+      }
+    },
     "Air quality (AQI)" : {
+
+    },
+    "Air quality not available" : {
 
     },
     "All countries" : {
@@ -112,26 +131,6 @@
     "All optional. Send whenever you're ready." : {
 
     },
-    "AQI %lld · %@. Average of %lld posts that shared a number." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "AQI %1$lld · %2$@. Average of %3$lld posts that shared a number."
-          }
-        }
-      }
-    },
-    "AQI %lld · %@. From 1 post that shared a number." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "AQI %1$lld · %2$@. From 1 post that shared a number."
-          }
-        }
-      }
-    },
     "Artwork by Lulu." : {
 
     },
@@ -139,6 +138,9 @@
 
     },
     "Be kind. No faces or personal info." : {
+
+    },
+    "Be the first to post one." : {
 
     },
     "Be the first to post your sky." : {
@@ -162,6 +164,9 @@
     "Camera view" : {
 
     },
+    "CAMS (Copernicus Atmosphere Monitoring Service), through Open-Meteo.com." : {
+
+    },
     "Can't see the buildings across the street. Schools closed today." : {
 
     },
@@ -172,6 +177,9 @@
 
     },
     "Checked first" : {
+
+    },
+    "Checking the weather…" : {
 
     },
     "Choose from your photos" : {
@@ -216,6 +224,9 @@
     "Clear Skies is a small awareness app about forest fires and haze, wherever they happen. People post a picture of the sky where they are, and everyone can see those skies on the globe. It began with Orangi the orangutan and the forests of Indonesia, and it is for everyone, anywhere." : {
 
     },
+    "ClearSkies" : {
+
+    },
     "Close" : {
 
     },
@@ -235,6 +246,9 @@
 
     },
     "Couldn't find your location" : {
+
+    },
+    "Couldn’t load the weather." : {
 
     },
     "Country" : {
@@ -264,6 +278,9 @@
     "Every post is looked at before it appears on the globe." : {
 
     },
+    "Feels like" : {
+
+    },
     "Filter skies" : {
 
     },
@@ -283,9 +300,6 @@
 
     },
     "Flash on" : {
-
-    },
-    "Flies the globe to the city you pick" : {
 
     },
     "Flood" : {
@@ -318,7 +332,13 @@
     "Golden Hour" : {
 
     },
+    "Good" : {
+
+    },
     "Grey and orange, the globe seen through smoke." : {
+
+    },
+    "Hazardous" : {
 
     },
     "Haze" : {
@@ -342,10 +362,16 @@
     "How does the sky look?" : {
 
     },
+    "Humidity" : {
+
+    },
     "I agree to the terms and will follow these rules." : {
 
     },
     "I shared the sky where I am on Clear Skies." : {
+
+    },
+    "Just now" : {
 
     },
     "Keep windows closed, run an air purifier if you have one, and wear a well-fitted N95 mask outside." : {
@@ -354,10 +380,7 @@
     "Land shapes" : {
 
     },
-    "Latest %@" : {
-
-    },
-    "Latest note" : {
+    "Latest skies" : {
 
     },
     "Learn" : {
@@ -381,10 +404,16 @@
     "Make your frame" : {
 
     },
+    "Map of posted skies" : {
+
+    },
     "Match my phone" : {
 
     },
     "Match my phone, selected" : {
+
+    },
+    "Moderate" : {
 
     },
     "More options" : {
@@ -400,9 +429,6 @@
 
     },
     "Night" : {
-
-    },
-    "No air quality numbers shared here yet." : {
 
     },
     "No camera here. Choose a photo instead." : {
@@ -438,19 +464,22 @@
     "Open-Meteo.com, CC BY 4.0." : {
 
     },
-    "Opens a preview" : {
-
-    },
     "Opens city search" : {
 
     },
     "Opens Settings" : {
 
     },
+    "Opens the city you pick" : {
+
+    },
     "Opens the stories" : {
 
     },
-    "Opens this sky" : {
+    "Opens this place" : {
+
+    },
+    "Opens your city" : {
 
     },
     "Orangi" : {
@@ -480,9 +509,6 @@
     "Post your sky" : {
 
     },
-    "Posted %@" : {
-
-    },
     "Posted 2 hours ago from Palangka Raya" : {
 
     },
@@ -495,7 +521,13 @@
     "Rain" : {
 
     },
+    "Rain chance" : {
+
+    },
     "Read more" : {
+
+    },
+    "Remove from saved places" : {
 
     },
     "Report" : {
@@ -519,13 +551,13 @@
     "Sample" : {
 
     },
+    "Save this place" : {
+
+    },
     "Search a city" : {
 
     },
     "Search your city" : {
-
-    },
-    "See full information" : {
 
     },
     "Select" : {
@@ -567,16 +599,10 @@
     "Show us your sky" : {
 
     },
-    "Shows your city on the globe" : {
-
-    },
     "Sign" : {
 
     },
     "Skies only" : {
-
-    },
-    "Sky conditions" : {
 
     },
     "Sky!" : {
@@ -640,10 +666,10 @@
     "Themes" : {
 
     },
-    "Sky: %@" : {
+    "Time" : {
 
     },
-    "Time" : {
+    "Today’s weather" : {
 
     },
     "Tries again" : {
@@ -652,10 +678,16 @@
     "Try a longer time or another country." : {
 
     },
-    "Type a city to fly the globe there, then tap the area to see its skies." : {
+    "Try again" : {
 
     },
-    "Type a city to fly the globe there." : {
+    "Type a city to see its skies and today’s weather." : {
+
+    },
+    "Unhealthy" : {
+
+    },
+    "Unhealthy for sensitive groups" : {
 
     },
     "Use a number from 0 to 1000." : {
@@ -667,10 +699,7 @@
     "Version %@" : {
 
     },
-    "Watch %lld skies" : {
-
-    },
-    "Watch this sky" : {
+    "Very unhealthy" : {
 
     },
     "We couldn't find a listed city near you. Try searching for a bigger city nearby." : {
@@ -686,6 +715,9 @@
 
     },
     "Weather" : {
+
+    },
+    "Weather from Open-Meteo. Not an official forecast." : {
 
     },
     "What do you see or smell?" : {
@@ -707,6 +739,9 @@
 
     },
     "Wind" : {
+
+    },
+    "Yesterday" : {
 
     },
     "You can report any post, or block a person, from the \"...\" menu." : {

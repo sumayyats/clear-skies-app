@@ -1,55 +1,63 @@
 import SwiftUI
 
-// The same skies as a scrolling list of cards. Toggle it with the list button on the Globe.
-// It is also the accessible alternative to the globe, and the fallback on slow devices.
+// The same skies as a list, newest first (Figma "10 List view"). Open it with the list button.
+// It is also the easier way in with VoiceOver, and the fallback on slow phones.
 
 struct SkyListView: View {
-    var skies: [Sky]
-    var onSelect: (Sky) -> Void
+    var skies: [Sky]                    // newest first
+    var onSelect: (Int) -> Void         // which row was tapped
+    var onClose: () -> Void
 
     @Environment(AppEnvironment.self) private var env
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: CSSpace.s) {
-                ForEach(skies) { sky in
-                    Button { onSelect(sky) } label: { card(sky) }
-                        .buttonStyle(.plain)
+            LazyVStack(alignment: .leading, spacing: 10) {
+                Text("Latest skies")
+                    .font(.csTitle).csTightHeading()
+                    .foregroundStyle(Color.csInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, CSSpace.xxs)
+                ForEach(Array(skies.enumerated()), id: \.element.id) { index, sky in
+                    Button { onSelect(index) } label: { row(sky) }
+                        .buttonStyle(PressableStyle())
                 }
             }
             .padding(.horizontal, CSSpace.m)
-            .padding(.top, 120)        // room for the top bar and legend
-            .padding(.bottom, 190)     // room for the Post button and the dock
+            .padding(.top, CSSpace.m)
+            .padding(.bottom, 90)      // room for the round close button
+        }
+        .overlay(alignment: .bottom) {
+            SheetRoundButton(icon: .close, label: "Show globe", diameter: 54, action: onClose)
+                .padding(.bottom, CSSpace.xs)
         }
     }
 
-    private func card(_ sky: Sky) -> some View {
+    private func row(_ sky: Sky) -> some View {
         HStack(spacing: CSSpace.s) {
-            SkyPhoto(sky: sky, url: env.skies.photoURL(for: sky), compact: true)
-                .frame(width: 72, height: 72)
-            VStack(alignment: .leading, spacing: 4) {
+            SkyThumb(sky: sky, url: env.skies.photoURL(for: sky), symbolSize: 36)
+                .frame(width: 62, height: 58)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(sky.city)
+                    .font(.csSubtitle)
+                    .foregroundStyle(Color.csInk)
+                    .lineLimit(1)
                 HStack(spacing: 6) {
-                    CountryFlag(code: sky.countryCode, size: 20)
-                    Text(sky.city)
-                        .font(.system(.body, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.csInk)
-                        .lineLimit(1)
-                }
-                HStack(spacing: 6) {
-                    ConditionChip(level: sky.condition)
+                    Text("\(sky.condition.spokenName) · \(SkyText.shortAgo(sky.createdAt))")
+                        .font(.csCaption)
+                        .foregroundStyle(Color.csInkMuted)
                     if sky.isSample { SampleBadge() }
                 }
-                Text(SkyText.postedAgo(sky.createdAt))
-                    .font(.csCaption)
-                    .foregroundStyle(Color.csInkMuted)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.csInkMuted)
+            CSIcon(.chevron, size: 18).foregroundStyle(Color.csInkMuted)
         }
-        .padding(CSSpace.s)
-        .background(Color.csSurface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.horizontal, CSSpace.s)
+        .padding(.vertical, CSSpace.s)
+        .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.csSurface, lineWidth: 1.5))
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SkyText.spokenSummary(sky))
         .accessibilityAddTraits(.isButton)

@@ -66,32 +66,40 @@ final class MockSkyRepository: SkyRepository {
 
 // MARK: Sample skies (debug only, always labelled "Sample")
 
+/// The sample pictures, taken from the Figma screens.
+private enum SamplePhoto: String {
+    case cloudy = "SamplePhotoCloudy", clear = "SamplePhotoClear", red = "SamplePhotoRed", haze = "SamplePhotoHaze"
+}
+
 extension Sky {
     static func samples(now: Date = Date()) -> [Sky] {
         func make(_ city: String, _ region: String, _ cc: String, _ lat: Double, _ lng: Double,
-                  _ level: SkyCondition, hoursAgo: Double, note: String?) -> Sky {
+                  _ level: SkyCondition, hoursAgo: Double, photo: SamplePhoto? = nil, note: String? = nil) -> Sky {
             Sky(id: UUID(), createdAt: now.addingTimeInterval(-hoursAgo * 3600),
                 authorId: UUID(), city: city, region: region, countryCode: cc, lat: lat, lng: lng,
                 photoPath: "sample", condition: level, note: note, aqi: nil, tags: [],
-                status: .approved, isSample: true)
+                status: .approved, isSample: true, samplePhoto: photo?.rawValue)
         }
         return [
-            make("Palangka Raya", "Central Kalimantan", "ID", -2.21, 113.92, .smokeOrAsh, hoursAgo: 2, note: "Sample"),
-            make("Sampit", "Central Kalimantan", "ID", -2.53, 112.95, .fire, hoursAgo: 3, note: "Sample"),
-            make("Pontianak", "West Kalimantan", "ID", -0.03, 109.34, .smokeOrAsh, hoursAgo: 8, note: "Sample"),
-            make("Pekanbaru", "Riau", "ID", 0.51, 101.45, .haze, hoursAgo: 5, note: "Sample"),
-            make("Jambi", "Jambi", "ID", -1.61, 103.61, .haze, hoursAgo: 30, note: "Sample"),
-            make("Palembang", "South Sumatra", "ID", -2.98, 104.78, .smokeOrAsh, hoursAgo: 50, note: "Sample"),
-            make("Singapore", "", "SG", 1.35, 103.82, .haze, hoursAgo: 9, note: "Sample"),
-            make("Kuala Lumpur", "Kuala Lumpur", "MY", 3.14, 101.69, .haze, hoursAgo: 12, note: "Sample"),
-            make("Kuching", "Sarawak", "MY", 1.55, 110.34, .clear, hoursAgo: 20, note: "Sample"),
-            make("Jayapura", "Papua", "ID", -2.53, 140.72, .clear, hoursAgo: 70, note: "Sample"),
-            make("Jakarta", "Jakarta", "ID", -6.21, 106.85, .haze, hoursAgo: 1, note: "Sample"),
-            make("Sydney", "New South Wales", "AU", -33.87, 151.21, .clear, hoursAgo: 40, note: "Sample"),
-            make("Manaus", "Amazonas", "BR", -3.12, -60.02, .smokeOrAsh, hoursAgo: 100, note: "Sample"),
-            make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 4, note: "Sample"),
-            make("Edinburgh", "Scotland", "GB", 55.95, -3.19, .haze, hoursAgo: 15, note: "Sample"),
-            make("Los Angeles", "California", "US", 34.05, -118.24, .haze, hoursAgo: 260, note: "Sample"),
+            // The three London skies are the ones in the Figma place sheet.
+            make("London", "England", "GB", 51.51, -0.13, .cloudy, hoursAgo: 2, photo: .cloudy, note: "Heavy clouds and gloomy."),
+            make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 5, photo: .clear, note: "Blue all afternoon."),
+            make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 27, photo: .red),
+            make("Palangka Raya", "Central Kalimantan", "ID", -2.21, 113.92, .smokeOrAsh, hoursAgo: 2, photo: .haze),
+            make("Sampit", "Central Kalimantan", "ID", -2.53, 112.95, .fire, hoursAgo: 3),
+            make("Pontianak", "West Kalimantan", "ID", -0.03, 109.34, .smokeOrAsh, hoursAgo: 8, photo: .haze),
+            make("Pekanbaru", "Riau", "ID", 0.51, 101.45, .haze, hoursAgo: 5, photo: .haze),
+            make("Jambi", "Jambi", "ID", -1.61, 103.61, .haze, hoursAgo: 30, photo: .haze),
+            make("Palembang", "South Sumatra", "ID", -2.98, 104.78, .smokeOrAsh, hoursAgo: 50, photo: .haze),
+            make("Singapore", "", "SG", 1.35, 103.82, .haze, hoursAgo: 9, photo: .haze),
+            make("Kuala Lumpur", "Kuala Lumpur", "MY", 3.14, 101.69, .haze, hoursAgo: 12, photo: .haze),
+            make("Kuching", "Sarawak", "MY", 1.55, 110.34, .clear, hoursAgo: 20, photo: .clear),
+            make("Jayapura", "Papua", "ID", -2.53, 140.72, .clear, hoursAgo: 70, photo: .red),
+            make("Jakarta", "Jakarta", "ID", -6.21, 106.85, .haze, hoursAgo: 1, photo: .haze),
+            make("Sydney", "New South Wales", "AU", -33.87, 151.21, .clear, hoursAgo: 40, photo: .red),
+            make("Manaus", "Amazonas", "BR", -3.12, -60.02, .smokeOrAsh, hoursAgo: 100, photo: .haze),
+            make("Edinburgh", "Scotland", "GB", 55.95, -3.19, .haze, hoursAgo: 15, photo: .haze),
+            make("Los Angeles", "California", "US", 34.05, -118.24, .haze, hoursAgo: 260, photo: .haze),
         ]
     }
 }

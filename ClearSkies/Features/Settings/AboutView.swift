@@ -30,6 +30,7 @@ struct AboutView: View {
                         credit("Country flags", "circle-flags, MIT licence.")
                         credit("Letter font", "Special Elite by Astigmatic, Apache License 2.0.")
                         credit("Weather", "Open-Meteo.com, CC BY 4.0.")
+                        credit("Air quality", "CAMS (Copernicus Atmosphere Monitoring Service), through Open-Meteo.com.")
                         credit("Land shapes", "Natural Earth, public domain.")
                         credit("City names", "GeoNames, CC BY 4.0.")
                     }

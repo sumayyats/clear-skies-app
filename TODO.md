@@ -5,7 +5,9 @@ Decided: letters are anonymous, there are no replies, no smell/visibility/mask r
 - [ ] **Clear icon**: the Figma icon library has no painted Clear sun, so the app uses the line sun drawn on screen 07. Replace `SkyClear` if you paint one.
 - [ ] **Letter font**: Special Elite has no Vietnamese, Greek or Cyrillic letters. The phone swaps in another font for those. Check you are happy with that.
 - [ ] **Database**: run `supabase/migration_004_letters_and_conditions.sql` on the real Supabase project (it exists now, and has everything up to number 003).
-- [ ] **Air quality credit**: when air quality from Open-Meteo is added (step 4), About must also credit CAMS.
+- [x] **Air quality credit**: About now credits CAMS next to Open-Meteo. The place sheet sends Open-Meteo only the city's centre point.
+- [ ] **Sample photos**: the four pictures in `Assets.xcassets/SamplePhotos` come from your Figma file, and the GitHub repo is public. Confirm you may share them, or send replacements.
+- [ ] **Envelope button** on the place sheet: added together with Your letters (it has nothing to open yet).
 
 ## Needed before App Store
 - [ ] **Apple Developer account** (paid) and a real **bundle identifier**. The project keeps a placeholder until then.

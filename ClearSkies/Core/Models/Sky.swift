@@ -45,6 +45,8 @@ struct Sky: Identifiable, Hashable, Codable {
     var status: SkyStatus
     /// True only for the fake pins shown behind the debug flag. They are always labelled "Sample".
     var isSample = false
+    /// The picture a sample uses (an image in Assets.xcassets/SamplePhotos). Always nil for real skies.
+    var samplePhoto: String?
 
     enum CodingKeys: String, CodingKey {
         case id, createdAt, authorId, city, region, countryCode, lat, lng

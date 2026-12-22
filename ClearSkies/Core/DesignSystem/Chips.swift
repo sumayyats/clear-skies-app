@@ -3,16 +3,25 @@ import SwiftUI
 // Air-quality chips and the alert banner from the Figma "Components" page.
 
 enum AirQualityLevel: String, CaseIterable {
-    case good = "Good"
-    case moderate = "Moderate"
-    case unhealthy = "Unhealthy"
-    case hazardous = "Hazardous"
+    case good, moderate, sensitive, unhealthy, veryUnhealthy, hazardous
+
+    /// The six official names of the US Air Quality Index.
+    var name: String {
+        switch self {
+        case .good: String(localized: "Good")
+        case .moderate: String(localized: "Moderate")
+        case .sensitive: String(localized: "Unhealthy for sensitive groups")
+        case .unhealthy: String(localized: "Unhealthy")
+        case .veryUnhealthy: String(localized: "Very unhealthy")
+        case .hazardous: String(localized: "Hazardous")
+        }
+    }
 
     var background: Color {
         switch self {
         case .good: CSPalette.leaf100
-        case .moderate: CSPalette.chipModerateBackground
-        case .unhealthy: CSPalette.ember100
+        case .moderate, .sensitive: CSPalette.chipModerateBackground
+        case .unhealthy, .veryUnhealthy: CSPalette.ember100
         case .hazardous: CSPalette.haze700
         }
     }
@@ -20,8 +29,8 @@ enum AirQualityLevel: String, CaseIterable {
     var textColor: Color {
         switch self {
         case .good: CSPalette.leaf700
-        case .moderate: CSPalette.chipModerateText
-        case .unhealthy: CSPalette.ember700
+        case .moderate, .sensitive: CSPalette.chipModerateText
+        case .unhealthy, .veryUnhealthy: CSPalette.ember700
         case .hazardous: .white
         }
     }
@@ -32,7 +41,7 @@ struct AirQualityChip: View {
     var text: String? = nil     // e.g. "AQI 186 · Unhealthy"
 
     var body: some View {
-        Text(text ?? level.rawValue)
+        Text(text ?? level.name)
             .font(.system(.subheadline, design: .rounded, weight: .bold))
             .foregroundStyle(level.textColor)
             .padding(.horizontal, 18)

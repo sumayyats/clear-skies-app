@@ -1,8 +1,7 @@
 import SwiftUI
 
-// A Theme = a painted globe + a backdrop + an accent colour. Pin colours (blue, grey, orange,
-// red) never change between themes, and every pin has a white edge, so they stay readable.
-// Textures are made by Tools/make_theme_textures.swift from the Clear Day texture.
+// A Theme = a painted globe + a backdrop + an accent colour. The rings around photo bubbles never
+// change between themes. Textures are made by Tools/make_flat_globe_textures.py.
 
 enum GlobeTheme: String, CaseIterable, Identifiable {
     case clearDay, haze, night, goldenHour
@@ -50,26 +49,52 @@ enum GlobeTheme: String, CaseIterable, Identifiable {
     /// Night turns the whole app to its dark look (the dark colours are in the colour sets).
     var isDark: Bool { self == .night }
 
-    /// Used for the "new" ring and number on map bubbles, and the glow on new pins.
+    /// The Post button and the numbers on the photo bubbles (exact colours from the four Figma Homes).
     var accent: Color {
         switch self {
-        case .clearDay: .csPrimary
-        case .haze: CSPalette.ember700
-        case .night: CSPalette.sun400
-        case .goldenHour: CSPalette.orangi700
+        case .clearDay: Color(csHex: 0xB9541C)
+        case .haze: Color(csHex: 0x8E3B12)
+        case .night: Color(csHex: 0xF5B942)
+        case .goldenHour: Color(csHex: 0xA8431A)
         }
     }
 
     /// Text on top of the accent colour (kept readable on each).
-    var onAccent: Color { self == .night ? Color.black.opacity(0.85) : .white }
+    var onAccent: Color { self == .night ? Color(csHex: 0x1B1206) : .white }
+
+    /// The ring around a bubble with something new. The same in every theme.
+    static let ring = Color(csHex: 0xB9541C)
+
+    /// The small "ClearSkies" title at the top of Home.
+    var titleColor: Color { self == .night ? .white : Color(csHex: 0x5C3A24) }
+
+    /// The soft glow around the globe.
+    var glow: Color {
+        switch self {
+        case .clearDay: Color(csHex: 0x5A96F2)
+        case .haze: Color(csHex: 0xC9A27E)
+        case .night: Color(csHex: 0x3552A8)
+        case .goldenHour: Color(csHex: 0xFF9F6E)
+        }
+    }
+
+    /// The colour the globe darkens to at its edge, so it looks round.
+    var edgeShade: Color {
+        switch self {
+        case .clearDay: Color(csHex: 0x1E4A94)
+        case .haze: Color(csHex: 0x6E5C48)
+        case .night: Color(csHex: 0x050816)
+        case .goldenHour: Color(csHex: 0xB4533A)
+        }
+    }
 
     /// Backdrop colours, top to bottom. Clear Day uses the standard soft sky (nil).
     var backdrop: [Color]? {
         switch self {
         case .clearDay: nil
-        case .haze: [Color(red: 0.91, green: 0.88, blue: 0.83), Color(red: 0.96, green: 0.86, blue: 0.74)]
-        case .night: [Color(red: 0.03, green: 0.05, blue: 0.13), Color(red: 0.06, green: 0.09, blue: 0.22)]
-        case .goldenHour: [Color(red: 1.0, green: 0.90, blue: 0.80), Color(red: 1.0, green: 0.78, blue: 0.66)]
+        case .haze: [Color(csHex: 0xE8E0D4), Color(csHex: 0xF5DBBD)]
+        case .night: [Color(csHex: 0x080D21), Color(csHex: 0x0F1738)]
+        case .goldenHour: [Color(csHex: 0xFFE6CC), Color(csHex: 0xFFC7A8)]
         }
     }
 }
