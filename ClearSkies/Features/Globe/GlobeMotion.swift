@@ -17,6 +17,8 @@ final class GlobeMotion {
     var autoTurning = true
     var autoStart = Date()
     var size: CGSize = .zero
+    /// True once the ball wears its first map. Until then its glow, shading and photos stay hidden.
+    var hasMap = false
 
     /// A short smooth move to a new view (used when you tap a cluster).
     struct Flight { var from: GlobeCamera; var to: GlobeCamera; var start: Date; var duration: Double }

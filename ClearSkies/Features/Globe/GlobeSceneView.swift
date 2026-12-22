@@ -66,21 +66,26 @@ struct GlobeSceneView: View {
         // so the globe always ends up in the theme you picked last.
         .task(id: textureName) {
             let loaded = await Self.loadPaint(textureName)
-            if !Task.isCancelled { paint = loaded }
+            guard !Task.isCancelled else { return }
+            paint = loaded
+            motion.hasMap = true
         }
         .accessibilityHidden(true)   // pins and the list carry the information for VoiceOver
     }
 
-    /// The painted map as a material, or a plain blue ball if the picture can't be read.
+    /// The painted map as a material. Tries three times, then settles for a plain blue ball.
     private static func loadPaint(_ name: String) async -> UnlitMaterial {
         // No tone mapping: the globe shows exactly the colours painted in the texture.
         var material = UnlitMaterial(applyPostProcessToneMap: false)
-        if let cgImage = UIImage(named: name)?.cgImage,
-           let texture = try? await TextureResource(image: cgImage, options: .init(semantic: .color, mipmapsMode: .allocateAndGenerateAll)) {
-            material.color = .init(tint: .white, texture: .init(texture))
-        } else {
-            material.color = .init(tint: UIColor(CSPalette.sky400))
+        for _ in 1...3 where !Task.isCancelled {
+            if let cgImage = UIImage(named: name)?.cgImage,
+               let texture = try? await TextureResource(image: cgImage, options: .init(semantic: .color, mipmapsMode: .allocateAndGenerateAll)) {
+                material.color = .init(tint: .white, texture: .init(texture))
+                return material
+            }
+            try? await Task.sleep(for: .seconds(0.5))
         }
+        material.color = .init(tint: UIColor(CSPalette.sky400))
         return material
     }
 

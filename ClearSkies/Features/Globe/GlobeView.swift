@@ -39,9 +39,11 @@ struct GlobeView: View {
                 // A new theme only swaps the texture on the same ball (don't add .id here: see GlobeSceneView).
                 GlobeSceneView(motion: motion, textureName: theme.textureName)
                 GlobeShading(motion: motion, size: geo.size, theme: theme)
+                    .opacity(mapOpacity)
                 // Pins redraw ~30 times a second while the globe moves. They live in their own view
                 // so ONLY they redraw, not the 3D view, shading and gestures.
                 PinsLayer(motion: motion, lookup: lookup, onOpen: onOpen, zoomIn: zoomIn)
+                    .opacity(mapOpacity)
             }
             .frame(width: geo.size.width, height: geo.size.height)
             // Zoomed in, the ball is bigger than this area: fade its edges instead of cutting them.
@@ -59,7 +61,8 @@ struct GlobeView: View {
             // pin or bubble button under your fingers can't swallow it. A quick tap still opens the pin,
             // because the drag only starts after your finger has moved a little.
             .highPriorityGesture(SimultaneousGesture(zoomGesture, turnGesture))
-            .background { GlobeGlow(motion: motion, size: geo.size, theme: theme) }
+            .background { GlobeGlow(motion: motion, size: geo.size, theme: theme).opacity(mapOpacity) }
+            .animation(.easeOut(duration: 0.4), value: motion.hasMap)
             .onAppear {
                 motion.size = geo.size
                 updateTargets()
@@ -85,6 +88,9 @@ struct GlobeView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Globe of posted skies")
     }
+
+    /// At launch the map takes a moment to load: everything around the ball fades in with it.
+    private var mapOpacity: Double { motion.hasMap ? 1 : 0 }
 
     /// Tell the 3D scene which places to track (newest first, capped for older phones).
     private func updateTargets() {
