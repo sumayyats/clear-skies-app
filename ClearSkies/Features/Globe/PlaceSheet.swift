@@ -13,6 +13,10 @@ struct PlaceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var detent: PresentationDetent = PlaceSheet.small
     @State private var story: StoryReel?      // the skies full screen, on top of this sheet
+    @State private var letter: Sky?           // a letter opened from "Latest skies"
+    @State private var showLetters = false    // Your letters, from the envelope button
+
+    private var skies: [Sky] { place.skies }
 
     /// The small height shows everything down to the weather card, with the map above it.
     static let small = PresentationDetent.height(470)
@@ -21,10 +25,10 @@ struct PlaceSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: CSSpace.m) {
                 header.padding(.horizontal, CSSpace.m)
-                if place.skies.isEmpty { noSkies } else { photos }
+                if skies.isEmpty { noSkies } else { photos }
                 PlaceWeatherView(city: place.city)
                     .padding(.horizontal, CSSpace.m)
-                if !place.skies.isEmpty { latest.padding(.horizontal, CSSpace.m) }
+                if !skies.isEmpty { latest.padding(.horizontal, CSSpace.m) }
                 Text("Weather from Open-Meteo. Not an official forecast.")
                     .font(.csCaption)
                     .foregroundStyle(Color.csInkMuted)
@@ -43,19 +47,27 @@ struct PlaceSheet: View {
         // The map behind stays usable while the sheet is small.
         .presentationBackgroundInteraction(.enabled(upThrough: Self.small))
         .fullScreenCover(item: $story) { reel in
-            StoryViewer(reel: reel) {
-                dismiss()
-                onBlocked()
-            }
+            StoryViewer(reel: reel, onBlocked: closeAfterBlock)
         }
+        .fullScreenCover(item: $letter) { sky in
+            LetterView(sky: sky, onBlocked: closeAfterBlock)
+        }
+        .fullScreenCover(isPresented: $showLetters) {
+            YourLettersView(onBlocked: closeAfterBlock)
+        }
+    }
+
+    /// This sheet still holds the blocked person's skies, so it closes and Home loads them again.
+    private func closeAfterBlock() {
+        dismiss()
+        onBlocked()
     }
 
     // MARK: Header
 
     private var header: some View {
         HStack(alignment: .top, spacing: CSSpace.xs) {
-            // Keeps the title in the middle. The envelope (Your letters) goes here in step 5.
-            Color.clear.frame(width: 44, height: 44)
+            SheetRoundButton(icon: .envelope, label: "Your letters") { showLetters = true }
             VStack(spacing: 2) {
                 Text(place.city.name)
                     .font(.csTitle).csTightHeading()
@@ -75,10 +87,10 @@ struct PlaceSheet: View {
 
     private var caption: String {
         let country = CountryFlag.name(for: place.city.countryCode)
-        switch place.skies.count {
+        switch skies.count {
         case 0: return country
         case 1: return String(localized: "\(country) · 1 sky nearby")
-        default: return String(localized: "\(country) · \(place.skies.count) skies nearby")
+        default: return String(localized: "\(country) · \(skies.count) skies nearby")
         }
     }
 
@@ -98,8 +110,8 @@ struct PlaceSheet: View {
     private var photos: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: CSSpace.s) {
-                ForEach(Array(place.skies.enumerated()), id: \.element.id) { index, sky in
-                    Button { story = StoryReel(skies: place.skies, start: index) } label: { photo(sky) }
+                ForEach(Array(skies.enumerated()), id: \.element.id) { index, sky in
+                    Button { story = StoryReel(skies: skies, start: index) } label: { photo(sky) }
                         .buttonStyle(PressableStyle())
                         .accessibilityLabel(SkyText.spokenSummary(sky))
                         .accessibilityHint("Opens the stories")
@@ -135,23 +147,28 @@ struct PlaceSheet: View {
                 .font(.csSubtitle)
                 .foregroundStyle(Color.csInk)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(place.skies.prefix(10).enumerated()), id: \.element.id) { index, sky in
-                Button { story = StoryReel(skies: place.skies, start: index) } label: { row(sky) }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityHint("Opens the stories")
+            ForEach(Array(skies.prefix(10).enumerated()), id: \.element.id) { index, sky in
+                // A sky with a letter arrives as an envelope. A photo alone opens as a story.
+                Button {
+                    if sky.letter != nil { letter = sky } else { story = StoryReel(skies: skies, start: index) }
+                } label: {
+                    row(sky)
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityHint(sky.letter != nil ? "Opens the letter" : "Opens the stories")
             }
         }
     }
 
     private func row(_ sky: Sky) -> some View {
         HStack(spacing: CSSpace.s) {
-            SkyThumb(sky: sky, url: env.skies.photoURL(for: sky), symbolSize: 28)
+            SkyThumb(sky: sky, url: env.skies.thumbURL(for: sky), symbolSize: 28)
                 .frame(width: 44, height: 44)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(sky.condition.spokenName) · \(SkyText.shortAgo(sky.createdAt))")
                     .foregroundStyle(Color.csInk)
-                if let note = sky.note, !note.isEmpty {
+                if let note = sky.letter {
                     Text(note).foregroundStyle(Color.csInkMuted).lineLimit(2)
                 }
             }

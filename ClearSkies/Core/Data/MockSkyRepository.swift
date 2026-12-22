@@ -39,8 +39,9 @@ final class MockSkyRepository: SkyRepository {
             condition: draft.condition,
             note: draft.note,
             aqi: draft.aqi,
-            tags: draft.tags.map(\.rawValue).sorted(),
-            status: autoApprove ? .approved : .pending
+            tags: [],
+            status: autoApprove ? .approved : .pending,
+            temperatureC: draft.temperatureC
         )
         skies.append(sky)
     }
@@ -79,18 +80,22 @@ extension City {
 extension Sky {
     static func samples(now: Date = Date()) -> [Sky] {
         func make(_ city: String, _ region: String, _ cc: String, _ lat: Double, _ lng: Double,
-                  _ level: SkyCondition, hoursAgo: Double, photo: SamplePhoto? = nil, note: String? = nil) -> Sky {
+                  _ level: SkyCondition, hoursAgo: Double, photo: SamplePhoto? = nil, note: String? = nil,
+                  temperature: Double? = nil, aqi: Int? = nil) -> Sky {
             Sky(id: UUID(), createdAt: now.addingTimeInterval(-hoursAgo * 3600),
                 authorId: UUID(), city: city, region: region, countryCode: cc, lat: lat, lng: lng,
-                photoPath: "sample", condition: level, note: note, aqi: nil, tags: [],
-                status: .approved, isSample: true, samplePhoto: photo?.rawValue)
+                photoPath: "sample", condition: level, note: note, aqi: aqi, tags: [],
+                status: .approved, isSample: true, samplePhoto: photo?.rawValue, temperatureC: temperature)
         }
         return [
             // The three London skies are the ones in the Figma place sheet.
-            make("London", "England", "GB", 51.51, -0.13, .cloudy, hoursAgo: 2, photo: .cloudy, note: "Heavy clouds and gloomy."),
+            make("London", "England", "GB", 51.51, -0.13, .cloudy, hoursAgo: 2, photo: .cloudy, note: "Heavy clouds and gloomy.", temperature: 8),
             make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 5, photo: .clear, note: "Blue all afternoon."),
             make("London", "England", "GB", 51.51, -0.13, .clear, hoursAgo: 27, photo: .red),
-            make("Palangka Raya", "Central Kalimantan", "ID", -2.21, 113.92, .smokeOrAsh, hoursAgo: 2, photo: .haze),
+            make("Palangka Raya", "Central Kalimantan", "ID", -2.21, 113.92, .smokeOrAsh, hoursAgo: 2, photo: .haze,
+                 // The letter from the Figma letter screen.
+                 note: "The sun has been a small orange coin all morning.\n\nIf you fly in this week, bring a mask. The river is still lovely.",
+                 temperature: 27, aqi: 118),
             make("Sampit", "Central Kalimantan", "ID", -2.53, 112.95, .fire, hoursAgo: 3),
             make("Pontianak", "West Kalimantan", "ID", -0.03, 109.34, .smokeOrAsh, hoursAgo: 8, photo: .haze),
             make("Pekanbaru", "Riau", "ID", 0.51, 101.45, .haze, hoursAgo: 5, photo: .haze),

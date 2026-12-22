@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -24,6 +34,9 @@
     "%@ · 1 sky nearby" : {
 
     },
+    "%@ · today" : {
+
+    },
     "%@, %lld new skies" : {
       "localizations" : {
         "en" : {
@@ -44,32 +57,13 @@
         }
       }
     },
-    "%lldd ago" : {
-
-    },
-    "%lldh ago" : {
-
-    },
-    "%lldm ago" : {
-
-    },
-    "·" : {
-
-    },
-    "%@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
     "%@, selected" : {
 
     },
     "%lld" : {
+
+    },
+    "%lld new letters" : {
 
     },
     "%lld/%lld" : {
@@ -82,7 +76,22 @@
         }
       }
     },
+    "%lldd ago" : {
+
+    },
+    "%lldh ago" : {
+
+    },
+    "%lldm ago" : {
+
+    },
+    "1 new letter" : {
+
+    },
     "99+" : {
+
+    },
+    "A letter from %@" : {
 
     },
     "A little more?" : {
@@ -101,6 +110,9 @@
 
     },
     "Add a haze effect to your own photo and share it. Your photo stays on your phone." : {
+
+    },
+    "Add a place" : {
 
     },
     "Agree and continue" : {
@@ -137,6 +149,9 @@
     "Back" : {
 
     },
+    "Back of the photo" : {
+
+    },
     "Be kind. No faces or personal info." : {
 
     },
@@ -158,13 +173,16 @@
     "Built by Mayya." : {
 
     },
+    "CAMS (Copernicus Atmosphere Monitoring Service), through Open-Meteo.com." : {
+
+    },
     "Camera access is off." : {
 
     },
-    "Camera view" : {
+    "Camera access is off. You can still choose a photo." : {
 
     },
-    "CAMS (Copernicus Atmosphere Monitoring Service), through Open-Meteo.com." : {
+    "Camera view" : {
 
     },
     "Can't see the buildings across the street. Schools closed today." : {
@@ -173,7 +191,13 @@
     "Cancel" : {
 
     },
+    "Changes the city on your letter" : {
+
+    },
     "Check the air quality before you head out" : {
+
+    },
+    "Check your internet connection and try again." : {
 
     },
     "Checked first" : {
@@ -185,7 +209,7 @@
     "Choose from your photos" : {
 
     },
-    "circle-flags, MIT licence." : {
+    "Choose your city" : {
 
     },
     "City level only" : {
@@ -194,10 +218,16 @@
     "City level only, we never ask for your address." : {
 
     },
+    "City level only. Saved places stay on this phone." : {
+
+    },
     "City level only. We never save where you are exactly." : {
 
     },
     "City names" : {
+
+    },
+    "City only. No exact location is saved." : {
 
     },
     "Clear" : {
@@ -209,12 +239,6 @@
     "Clear Day in light mode, Night in dark mode. It follows your phone's setting." : {
 
     },
-    "Clear search" : {
-
-    },
-    "Clear skies" : {
-
-    },
     "Clear Skies" : {
 
     },
@@ -222,6 +246,12 @@
 
     },
     "Clear Skies is a small awareness app about forest fires and haze, wherever they happen. People post a picture of the sky where they are, and everyone can see those skies on the globe. It began with Orangi the orangutan and the forests of Indonesia, and it is for everyone, anywhere." : {
+
+    },
+    "Clear search" : {
+
+    },
+    "Clear skies" : {
 
     },
     "ClearSkies" : {
@@ -234,6 +264,9 @@
 
     },
     "Coming soon" : {
+
+    },
+    "Community report · %@" : {
 
     },
     "Community report · 2 hours ago" : {
@@ -251,6 +284,9 @@
     "Couldn’t load the weather." : {
 
     },
+    "Couldn’t load your letters" : {
+
+    },
     "Country" : {
 
     },
@@ -258,6 +294,9 @@
 
     },
     "Credits" : {
+
+    },
+    "Dear stranger," : {
 
     },
     "Deep and calm, with the pins glowing softly." : {
@@ -302,6 +341,9 @@
     "Flash on" : {
 
     },
+    "Flip to photo" : {
+
+    },
     "Flood" : {
 
     },
@@ -312,6 +354,9 @@
 
     },
     "Frame" : {
+
+    },
+    "From people at your saved places" : {
 
     },
     "Frosted blur, an icy rim and tiny crystals." : {
@@ -362,6 +407,9 @@
     "How does the sky look?" : {
 
     },
+    "How’s your sky?" : {
+
+    },
     "Humidity" : {
 
     },
@@ -372,6 +420,9 @@
 
     },
     "Just now" : {
+
+    },
+    "Keep it" : {
 
     },
     "Keep windows closed, run an air purifier if you have one, and wear a well-fitted N95 mask outside." : {
@@ -387,6 +438,12 @@
 
     },
     "Letter font" : {
+
+    },
+    "Letter from %@" : {
+
+    },
+    "Letters from these cities show up in Your letters." : {
 
     },
     "List view" : {
@@ -422,6 +479,9 @@
     "Natural Earth, public domain." : {
 
     },
+    "New" : {
+
+    },
     "Next" : {
 
     },
@@ -443,7 +503,16 @@
     "No city near you yet. Search" : {
 
     },
+    "No letters yet" : {
+
+    },
+    "No new letters" : {
+
+    },
     "No photo yet" : {
+
+    },
+    "No saved places yet" : {
 
     },
     "No skies here yet" : {
@@ -461,16 +530,22 @@
     "Open Settings" : {
 
     },
-    "Open-Meteo.com, CC BY 4.0." : {
+    "Open letter" : {
 
     },
-    "Opens city search" : {
+    "Open-Meteo.com, CC BY 4.0." : {
 
     },
     "Opens Settings" : {
 
     },
+    "Opens city search" : {
+
+    },
     "Opens the city you pick" : {
+
+    },
+    "Opens the letter" : {
 
     },
     "Opens the stories" : {
@@ -500,13 +575,22 @@
     "Photos you use in Frame stay on your phone." : {
 
     },
+    "Pick the closest one" : {
+
+    },
     "Plant a tree" : {
+
+    },
+    "Point at the sky. Keep faces and homes out." : {
 
     },
     "Post a photo of the sky. No faces, no personal information." : {
 
     },
     "Post your sky" : {
+
+    },
+    "Posted %@" : {
 
     },
     "Posted 2 hours ago from Palangka Raya" : {
@@ -527,7 +611,16 @@
     "Read more" : {
 
     },
+    "Remove" : {
+
+    },
+    "Remove %@?" : {
+
+    },
     "Remove from saved places" : {
+
+    },
+    "Remove place" : {
 
     },
     "Report" : {
@@ -545,13 +638,28 @@
     "Reset filters" : {
 
     },
+    "Results for “%@”" : {
+
+    },
     "Retake" : {
 
     },
     "Sample" : {
 
     },
+    "Save" : {
+
+    },
+    "Save a city to get letters from people who post their sky there." : {
+
+    },
     "Save this place" : {
+
+    },
+    "Saved places" : {
+
+    },
+    "Seal and send" : {
 
     },
     "Search a city" : {
@@ -575,6 +683,9 @@
     "Send" : {
 
     },
+    "Sent for review" : {
+
+    },
     "Settings" : {
 
     },
@@ -585,6 +696,9 @@
 
     },
     "Share Clear Skies" : {
+
+    },
+    "Share this photo" : {
 
     },
     "Share update" : {
@@ -599,10 +713,16 @@
     "Show us your sky" : {
 
     },
+    "Shows the back of the photo" : {
+
+    },
     "Sign" : {
 
     },
     "Skies only" : {
+
+    },
+    "Sky" : {
 
     },
     "Sky!" : {
@@ -615,6 +735,9 @@
 
     },
     "Soft blue and green. The sky as we hope to see it." : {
+
+    },
+    "Someone wrote about their sky · %@" : {
 
     },
     "Something went wrong" : {
@@ -646,6 +769,9 @@
 
     },
     "Take photo" : {
+
+    },
+    "Temperature" : {
 
     },
     "Terms of use" : {
@@ -696,6 +822,9 @@
     "Use my location" : {
 
     },
+    "Use this photo" : {
+
+    },
     "Version %@" : {
 
     },
@@ -729,6 +858,9 @@
     "What to do when the air turns grey" : {
 
     },
+    "When someone writes from here, their letter shows up on this page." : {
+
+    },
     "When you post a sky, we collect the photo and the city you choose. They are checked first, then shown to others on the globe." : {
 
     },
@@ -741,10 +873,16 @@
     "Wind" : {
 
     },
+    "Write your letter" : {
+
+    },
     "Yesterday" : {
 
     },
     "You can report any post, or block a person, from the \"...\" menu." : {
+
+    },
+    "You will stop getting letters from this city." : {
 
     },
     "You won't see their skies on this phone. They won't be told." : {
@@ -756,6 +894,15 @@
     "Your data and privacy" : {
 
     },
+    "Your letter" : {
+
+    },
+    "Your letters" : {
+
+    },
+    "Your sky appears on the globe once it has been checked." : {
+
+    },
     "Your sky goes here" : {
 
     },
@@ -765,10 +912,22 @@
     "Your sky will appear on the globe once it has been checked." : {
 
     },
+    "Your sky · today" : {
+
+    },
     "Zoom in" : {
 
     },
     "Zoom out" : {
+
+    },
+    "circle-flags, MIT licence." : {
+
+    },
+    "·" : {
+
+    },
+    "— someone from %@" : {
 
     }
   },

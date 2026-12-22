@@ -9,6 +9,7 @@ import SwiftUI
 struct GlobeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.globeTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,15 +36,15 @@ struct GlobeScreen: View {
         ZStack {
             SceneBackground()
             // Home stays in place under the list, so the globe is exactly as you left it.
-            home
-                .allowsHitTesting(!showList)
-                .accessibilityHidden(showList)
+            home.allowsHitTesting(!showList)
             if showList {
                 ZStack {
                     SceneBackground()
                     SkyListView(skies: skies, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
                                 onClose: { showList = false })
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)       // VoiceOver stays in the list, not in Home under it
                 .transition(.opacity)
             }
             if skies.isEmpty && map == nil { emptyState }
@@ -98,7 +99,8 @@ struct GlobeScreen: View {
                     .padding(.bottom, 129)       // puts the globe's middle where Figma has it
             }
             .allowsHitTesting(map == nil)
-            .accessibilityHidden(map != nil)
+            // Must be the only accessibilityHidden around the globe: an outer "false" cancels an inner "true".
+            .accessibilityHidden(map != nil || showList)
 
             if let map {
                 PlaceMapView(skies: skies, focus: map, onOpen: openGroup,
@@ -126,6 +128,11 @@ struct GlobeScreen: View {
                     // The map has its own light and dark looks, so use the normal text colour there.
                     .foregroundStyle(map == nil ? theme.titleColor : Color.csInkMuted)
                     .accessibilityAddTraits(.isHeader)
+                    // On the map the title sits on roads and place names, so it gets its own white pill.
+                    .padding(.horizontal, CSSpace.s)
+                    .padding(.vertical, 6)
+                    .background { if map != nil { Color.clear.homeSurface(in: Capsule()) } }
+                    .environment(\.colorScheme, map == nil ? scheme : .light)
                 HStack {
                     Spacer()
                     Button { closingPlace { showSettings = true } } label: {

@@ -40,13 +40,21 @@ struct SheetRoundButton: View {
         Button(action: action) {
             CSIcon(icon, size: diameter * 0.455)     // 20pt icon in a 44pt button, as in Figma
                 .foregroundStyle(Color.csInk)
-                .frame(width: diameter, height: diameter)
-                .background(Color.csBackground, in: Circle())
-                .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
-                .contentShape(Circle())
+                .sheetRound(diameter)
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel(label)
+    }
+}
+
+extension View {
+    /// The white circle itself, for things that aren't a plain button (Share, the "..." menu).
+    func sheetRound(_ diameter: CGFloat = 44) -> some View {
+        self
+            .frame(width: diameter, height: diameter)
+            .background(Color.csBackground, in: Circle())
+            .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+            .contentShape(Circle())
     }
 }
 

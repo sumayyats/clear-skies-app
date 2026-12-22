@@ -1,35 +1,32 @@
 import SwiftUI
 
 // The "brain" of the Post your sky flow (the ViewModel in MVVM). It remembers what the
-// person picked on each step and decides when Next is allowed. The screens only draw it.
+// person picked on each step and decides when they can go on. The screens only draw it.
 
 @Observable
 final class PostSkyModel {
-    /// capture = take or choose the photo AND pick how the sky looks (swipe the tags).
-    enum Step: Int, CaseIterable {
-        case capture, city, details, thanks
-    }
+    /// photo = take or choose it, condition = how the sky looks, letter = the words, sent = all done.
+    enum Step: Int { case photo, condition, letter, sent }
 
-    static let noteLimit = 400      // the database allows 400 too (migration_004)
-
-    var step: Step = .capture
+    var step: Step = .photo
 
     // Photo
     var photoJPEG: Data?          // small, metadata-free copy that gets uploaded
     var previewImage: UIImage?
-    var isProcessingPhoto = false
-    var photoVersion = 0          // bumps each time a new photo arrives (plays the "Sky!" sticker)
+    var photoVersion = 0          // bumps each time a new photo arrives (plays a haptic)
 
-    // City
+    // City. Starts as your home city; tap its pill on the letter to change it.
     var cityQuery = ""
-    var city: City?
+    var city: City? { didSet { if city != oldValue { weather = nil } } }
     let search = CitySearch.loadBundled()
 
-    // Haze and extras
-    var haze: SkyCondition?
-    var note = ""
-    var tags: Set<SkyTag> = []
-    var aqiText = ""
+    // Sky and letter
+    var condition: SkyCondition?
+    var letter = ""
+
+    /// The weather in the city right now, saved with the post. Nil when it couldn't be loaded.
+    private(set) var weather: PlaceWeather?
+    @ObservationIgnored private let getWeather: (City) async -> PlaceWeather?
 
     // Sending
     var isSubmitting = false
@@ -38,6 +35,12 @@ final class PostSkyModel {
     // "Use my location": finds the nearest city. The exact position is never kept.
     var isLocating = false
     var locationMessage: String?
+
+    init(getWeather: @escaping (City) async -> PlaceWeather? = { city in
+        try? await OpenMeteoWeather().place(lat: city.lat, lng: city.lng)
+    }) {
+        self.getWeather = getWeather
+    }
 
     var results: [City] { search.search(cityQuery) }
 
@@ -53,42 +56,41 @@ final class PostSkyModel {
         }
     }
 
-    /// AQI is optional. Empty is fine; otherwise it must be a whole number from 0 to 1000.
-    var aqi: Int? {
-        let trimmed = aqiText.trimmingCharacters(in: .whitespaces)
-        guard let value = Int(trimmed), (0...1000).contains(value) else { return nil }
-        return value
+    func loadWeather() async {
+        guard let asked = city, weather == nil else { return }
+        let answer = await getWeather(asked)
+        if city == asked { weather = answer }       // the city may have changed while we waited
     }
 
-    var aqiIsValid: Bool { aqiText.trimmingCharacters(in: .whitespaces).isEmpty || aqi != nil }
+    /// "8° Cloudy": the temperature we looked up, and the sky you picked.
+    var weatherLine: String {
+        let sky = condition?.spokenName ?? ""
+        guard let weather else { return sky }
+        return "\(LocalWeatherPill.temperature(weather.now.temperatureC)) \(sky)"
+    }
 
-    var canGoNext: Bool {
+    var canGoOn: Bool {
         switch step {
-        case .capture: photoJPEG != nil && haze != nil && !isProcessingPhoto
-        case .city: city != nil
-        case .details: note.count <= Self.noteLimit && aqiIsValid && !isSubmitting
-        case .thanks: false
+        case .photo: photoJPEG != nil
+        case .condition: condition != nil
+        case .letter: city != nil && !isSubmitting && LetterText.length(letter) <= LetterText.limit
+        case .sent: false
         }
     }
-
-    /// "Step 2 of 3"
-    var stepNumber: Int { step.rawValue + 1 }
-    static let stepCount = 3
 
     func back() {
         guard let previous = Step(rawValue: step.rawValue - 1) else { return }
         step = previous
     }
 
+    /// Photo to condition, condition to letter. The letter goes on by being sent.
     func next() {
-        guard canGoNext, let following = Step(rawValue: step.rawValue + 1) else { return }
+        guard canGoOn, step != .letter, let following = Step(rawValue: step.rawValue + 1) else { return }
         step = following
     }
 
     /// Takes the original photo, shrinks it and strips its metadata.
     func usePhoto(_ data: Data) {
-        isProcessingPhoto = true
-        defer { isProcessingPhoto = false }
         do {
             let jpeg = try ImageProcessor.prepareForUpload(data)
             photoJPEG = jpeg
@@ -99,24 +101,25 @@ final class PostSkyModel {
         }
     }
 
-    /// Back to "no photo yet", so Take a photo / Choose a photo show again.
+    /// Back to "no photo yet", so the camera shows again.
     func clearPhoto() {
         photoJPEG = nil
         previewImage = nil
     }
 
-    /// Sends the sky. Returns true when it worked.
+    /// Seals and sends. Returns true when it worked. The letter may be empty: a photo alone is fine.
     func submit(using repository: SkyRepository) async -> Bool {
-        guard let photoJPEG, let city, let haze else { return false }
+        guard canGoOn, let photoJPEG, let city, let condition else { return false }
         isSubmitting = true
         defer { isSubmitting = false }
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let draft = NewSky(city: city, condition: haze,
-                           note: trimmedNote.isEmpty ? nil : trimmedNote,
-                           aqi: aqi, tags: tags, photoJPEG: photoJPEG)
+        let words = letter.trimmingCharacters(in: .whitespacesAndNewlines)
+        let draft = NewSky(city: city, condition: condition,
+                           note: words.isEmpty ? nil : words,
+                           aqi: weather?.airQuality, temperatureC: weather?.now.temperatureC,
+                           photoJPEG: photoJPEG, thumbJPEG: try? ImageProcessor.thumbnail(photoJPEG))
         do {
             try await repository.create(draft)
-            step = .thanks
+            step = .sent
             return true
         } catch {
             errorMessage = error.localizedDescription

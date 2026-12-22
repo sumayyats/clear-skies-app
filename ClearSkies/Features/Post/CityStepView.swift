@@ -1,20 +1,33 @@
 import SwiftUI
 
-// Step 2: pick your city, by tapping "Use my location" or by searching. City level only: we store the
-// city centre, never an address. The phone's exact location is used once to find the nearest city, then dropped.
+// Pick the city on your letter, by tapping "Use my location" or by searching. It opens from the city pill.
+// City level only: we store the city centre, never an address. The phone's exact location is used once to
+// find the nearest city, then dropped.
 
-struct CityStepView: View {
+struct CityPickerSheet: View {
     @Bindable var model: PostSkyModel
+    @Environment(\.dismiss) private var dismiss
     @FocusState private var searching: Bool
 
     var body: some View {
         VStack(spacing: CSSpace.m) {
-            StepTitle(title: "Where are you?")
-                .padding(.top, CSSpace.s)
+            ZStack {
+                Text("Where are you?")
+                    .font(.csSubtitle)
+                    .foregroundStyle(Color.csInk)
+                    .accessibilityAddTraits(.isHeader)
+                HStack {
+                    Spacer()
+                    SheetRoundButton(icon: .close, label: "Close") { dismiss() }
+                }
+            }
 
             Button {
                 searching = false
-                Task { await model.detectCity() }
+                Task {
+                    await model.detectCity()
+                    if model.locationMessage == nil { dismiss() }      // found it
+                }
             } label: {
                 if model.isLocating {
                     HStack(spacing: 8) { ProgressView(); Text("Finding your city…") }
@@ -59,7 +72,7 @@ struct CityStepView: View {
                         Button {
                             model.city = city
                             model.cityQuery = ""
-                            searching = false
+                            dismiss()
                         } label: {
                             CityRow(city: city, selected: model.city == city)
                         }
@@ -80,8 +93,10 @@ struct CityStepView: View {
                 .foregroundStyle(Color.csInkMuted)
         }
         .padding(CSSpace.m)
-        .padding(.bottom, 72)   // room for the floating Next button
-        
+        .padding(.top, CSSpace.xs)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.csBackground)
     }
 
     private func selectedRow(_ city: City) -> some View {
@@ -92,6 +107,8 @@ struct CityStepView: View {
 struct CityRow: View {
     let city: City
     var selected = false
+    /// A word on the right, for example "Save".
+    var action: LocalizedStringKey? = nil
 
     var body: some View {
         HStack(spacing: CSSpace.s) {
@@ -105,6 +122,9 @@ struct CityRow: View {
                     .foregroundStyle(Color.csInkMuted)
             }
             Spacer()
+            if let action {
+                Text(action).font(.csCaption).foregroundStyle(Color.csPrimary)
+            }
             if selected {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title3)

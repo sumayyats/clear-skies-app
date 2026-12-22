@@ -30,8 +30,8 @@ struct SkyThumb: View {
     private var picture: some View {
         if let photo = loaded ?? url.flatMap({ PhotoLoader.cached($0, pixels: pixels) }) {
             Image(uiImage: photo).resizable().scaledToFill()
-        } else if let sample = sky.samplePhoto {
-            Image(sample).resizable().scaledToFill()
+        } else if let sample = sky.samplePhoto.flatMap({ UIImage(named: $0) }) {
+            Image(uiImage: sample).resizable().scaledToFill()
         } else {
             LinearGradient(colors: [sky.condition.color.opacity(0.75), sky.condition.color.opacity(0.35)],
                            startPoint: .top, endPoint: .bottom)
@@ -57,7 +57,7 @@ struct StoryBubble: View {
     var body: some View {
         let size = Self.diameter(unseen: unseen)
         Button(action: action) {
-            SkyThumb(sky: skies[0], url: env.skies.photoURL(for: skies[0]), symbolSize: 34)
+            SkyThumb(sky: skies[0], url: env.skies.thumbURL(for: skies[0]), symbolSize: 34)
                 .frame(width: size, height: size)
                 .clipShape(Circle())
                 .overlay(Circle().strokeBorder(unseen > 0 ? GlobeTheme.ring : Color.white, lineWidth: 4))
@@ -73,6 +73,7 @@ struct StoryBubble: View {
     private var spoken: String {
         if skies.count == 1 { return SkyText.spokenSummary(skies[0]) }
         let city = skies[0].city
+        if unseen == 1 { return String(localized: "\(city), 1 new sky") }
         return unseen > 0 ? String(localized: "\(city), \(unseen) new skies") : String(localized: "\(city), \(skies.count) skies")
     }
 

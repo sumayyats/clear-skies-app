@@ -1,13 +1,11 @@
 import SwiftUI
 import PhotosUI
 
-// The first screen of Post your sky, opened straight from the globe.
+// The first screen of Post your sky (Figma 06), opened straight from the globe.
 //
-// Before the photo: the live camera sits inside a polaroid on the soft sky background.
-//   Under it: your photo library (left), a big orange "sun" shutter (middle), flip camera (right).
-// After the photo: the polaroid shows your shot, the "Sky!" sticker pops, and the sky
-//   conditions appear underneath to swipe through.
-//   Then Retake or Next.
+// Before the photo: the live camera, and under it your photo library (left), the shutter (middle)
+//   and flip camera (right).
+// After the photo: it becomes a polaroid. Take it again, or keep it with the tick.
 
 struct CaptureStepView: View {
     @Bindable var model: PostSkyModel
@@ -23,8 +21,7 @@ struct CaptureStepView: View {
 
     var body: some View {
         ZStack {
-            // Dark screen for the whole capture step: live camera, then your photo.
-            Color.black.ignoresSafeArea()
+            Color(csHex: 0x1A100A).ignoresSafeArea()      // the dark room: camera first, then your photo
             content
         }
         .environment(\.colorScheme, .dark)
@@ -33,25 +30,29 @@ struct CaptureStepView: View {
     private var content: some View {
         VStack(spacing: CSSpace.m) {
             topBar
-            Spacer(minLength: 0)
-            polaroid
-            if hasPhoto {
-                VStack(spacing: 6) {
-                    HazeDots(selection: model.haze)
-                    Text("Swipe the photo to change the sky tag")
-                        .font(.csCaption)
-                        .foregroundStyle(Color.csInkMuted)
+            if let photo = model.previewImage {
+                Spacer(minLength: 0)
+                PolaroidFrame(border: 14, ratio: 314 / 430, strip: 78, corner: 8,
+                              caption: Text(caption).font(.csSubtitle)) {
+                    Image(uiImage: photo).resizable().scaledToFill()
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .aspectRatio(342 / 522, contentMode: .fit)       // shrinks as a whole on small phones
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Your sky photo")
+                Spacer(minLength: 0)
             } else {
-                controls
+                viewfinder
             }
-            Spacer(minLength: 0)
-            bottomRow
+            if hasPhoto { keepOrRetake } else { controls }
+            Text("Point at the sky. Keep faces and homes out.")
+                .font(.csCaption)
+                .foregroundStyle(Color(csHex: 0xF4D3C0))
+                .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, CSSpace.m)
-        .padding(.top, CSSpace.s)
+        .padding(.horizontal, CSSpace.xl)
+        .padding(.top, CSSpace.xs)
         .padding(.bottom, CSSpace.m)
+        .overlay(alignment: .bottomTrailing) { if hasPhoto { orangi } }
         .animation(reduceMotion ? nil : .spring(duration: 0.4), value: hasPhoto)
         .task { if !hasPhoto { await camera.start() } }
         .onDisappear { camera.stop() }
@@ -62,49 +63,42 @@ struct CaptureStepView: View {
                     model.usePhoto(data)
                     camera.stop()
                 } else {
-                    model.errorMessage = "We couldn't open this photo. Please choose another one."
+                    model.errorMessage = String(localized: "We couldn't open this photo. Please choose another one.")
                 }
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: model.photoVersion)
     }
 
+    /// "London · today"
+    private var caption: String {
+        model.city.map { String(localized: "\($0.name) · today") } ?? String(localized: "Your sky · today")
+    }
+
     // MARK: Top
 
     private var topBar: some View {
         ZStack {
-            Text(hasPhoto ? "How does the sky look?" : "Show us your sky")
+            Text("Post your sky")
                 .font(.csSubtitle)
-                .foregroundStyle(Color.csInk)
+                .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button(action: onClose) { Image(systemName: "xmark") }
-                    .buttonStyle(CSGlassButtonStyle())
-                    .accessibilityLabel("Close")
                 Spacer()
+                SheetRoundButton(icon: .close, label: "Close", action: onClose)
+                    .environment(\.colorScheme, .light)
             }
         }
-        .padding(.top, CSSpace.s)
     }
 
-    // MARK: Polaroid (live camera or your photo)
+    // MARK: Before the photo
 
-    @ViewBuilder
-    private var polaroid: some View {
-        viewfinder
-    }
-
-    /// The live camera: a big 3:4 rounded window on the dark screen.
+    /// The live camera: a tall rounded window that takes all the room there is.
     private var viewfinder: some View {
-        RoundedRectangle(cornerRadius: 32, style: .continuous)
-            .fill(Color.white.opacity(0.08))
-            .aspectRatio(3 / 4, contentMode: .fit)
+        let shape = RoundedRectangle(cornerRadius: 34, style: .continuous)
+        return Color.white.opacity(0.08)
             .overlay {
                 ZStack {
-                    if let image = model.previewImage {
-                        Image(uiImage: image).resizable().scaledToFill()
-                            .hazeTagOverlay($model.haze)   // swipe the photo to change the sky tag
-                    } else {
                     switch camera.status {
                     case .running:
                         if camera.isSimulated {
@@ -113,16 +107,15 @@ struct CaptureStepView: View {
                             CameraPreview(session: camera.session)
                         }
                     case .starting: ProgressView().tint(.white)
-                    case .denied: cameraMessage("Camera access is off.", showSettings: true)
+                    case .denied: cameraMessage("Camera access is off. You can still choose a photo.", showSettings: true)
                     case .unavailable: cameraMessage("No camera here. Choose a photo instead.", showSettings: false)
-                    }
                     }
                     Color.white.opacity(flash ? 0.9 : 0).allowsHitTesting(false)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .clipShape(shape)
             .overlay(alignment: .topTrailing) {
-                if !hasPhoto && camera.status == .running && camera.hasFlash {
+                if camera.status == .running && camera.hasFlash {
                     Button { camera.flashOn.toggle() } label: {
                         Image(systemName: camera.flashOn ? "bolt.fill" : "bolt.slash.fill")
                     }
@@ -131,11 +124,8 @@ struct CaptureStepView: View {
                     .accessibilityLabel(camera.flashOn ? "Flash on" : "Flash off")
                 }
             }
-            .overlay(alignment: .topLeading) {
-                SkySticker(trigger: model.photoVersion).offset(x: 8, y: 8)
-            }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(hasPhoto ? "Your sky photo" : "Camera view")
+            .accessibilityLabel("Camera view")
     }
 
     /// Stand-in viewfinder for the Simulator (it has no camera).
@@ -166,51 +156,62 @@ struct CaptureStepView: View {
         .padding(CSSpace.l)
     }
 
-    // MARK: Before the photo: library, shutter, flip
-
     private var controls: some View {
-        HStack(spacing: CSSpace.xl) {
+        HStack(spacing: 55) {
             PhotosPicker(selection: $libraryItem, matching: .images, photoLibrary: .shared()) {
                 Image(systemName: "photo.on.rectangle")
             }
-            .buttonStyle(DarkRoundButtonStyle())
+            .buttonStyle(DarkRoundButtonStyle(diameter: 56))
             .accessibilityLabel("Choose from your photos")
 
-            SunShutter(isBusy: isCapturing) { Task { await shoot() } }
+            Shutter(isBusy: isCapturing) { Task { await shoot() } }
                 .disabled(camera.status != .running || isCapturing)
 
-            Button { camera.flip() } label: { Image(systemName: "arrow.triangle.2.circlepath") }
-                .buttonStyle(DarkRoundButtonStyle())
+            Button { camera.flip() } label: { CSIcon(.turn, size: 24) }
+                .buttonStyle(DarkRoundButtonStyle(diameter: 56))
                 .disabled(camera.status != .running)
                 .accessibilityLabel("Switch camera")
         }
     }
 
-    // MARK: Bottom
+    // MARK: After the photo
 
-    @ViewBuilder
-    private var bottomRow: some View {
-        if hasPhoto {
-            HStack(spacing: CSSpace.s) {
-                Button {
-                    libraryItem = nil
-                    model.clearPhoto()
-                    Task { await camera.start() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .buttonStyle(CSIconButtonStyle(outlined: true))
-                .accessibilityLabel("Retake")
-
-                Button("Next") { model.next() }
-                    .buttonStyle(CSButtonStyle(kind: .primary, fullWidth: true))
-                    .disabled(!model.canGoNext)
+    private var keepOrRetake: some View {
+        HStack(spacing: 38) {
+            Button {
+                libraryItem = nil
+                model.clearPhoto()
+                Task { await camera.start() }
+            } label: {
+                CSIcon(.retake, size: 30)
+                    .foregroundStyle(.white)
+                    .frame(width: 76, height: 76)
+                    .background(Color(csHex: 0x3F3631), in: Circle())
             }
-        } else {
-            Label("Be kind. No faces or personal info.", systemImage: "hand.raised.fill")
-                .font(.csCaption)
-                .foregroundStyle(Color.csInkMuted)
+            .accessibilityLabel("Retake")
+
+            Button { model.next() } label: {
+                CSIcon(.tick, size: 50)
+                    .foregroundStyle(Color(csHex: 0xFBF5EE))
+                    .frame(width: 86, height: 86)
+                    .background(Color(csHex: 0xB9541C), in: Circle())
+            }
+            .accessibilityLabel("Use this photo")
         }
+        .buttonStyle(PressableStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)       // Orangi leans in from the right
+        .padding(.leading, 22)
+    }
+
+    /// Orangi leaning in from the corner to look at your photo. Decoration only.
+    private var orangi: some View {
+        OrangiView(pose: .hello, mood: .still, height: 270)
+            .rotationEffect(.degrees(-26))
+            .frame(width: 0, height: 0)            // takes no room: it only overlaps
+            .offset(x: -14, y: -104)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .transition(.move(edge: .trailing))
     }
 
     // MARK: Taking the photo
@@ -230,8 +231,8 @@ struct CaptureStepView: View {
     }
 }
 
-/// The big round shutter: white button inside a white ring.
-struct SunShutter: View {
+/// The big round shutter: white with an orange ring.
+private struct Shutter: View {
     var isBusy: Bool
     var action: () -> Void
 
@@ -240,36 +241,28 @@ struct SunShutter: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().strokeBorder(.white, lineWidth: 4)
-                Circle().fill(.white.opacity(isEnabled ? 1 : 0.35)).padding(8)
+                Circle().fill(.white.opacity(isEnabled ? 1 : 0.35))
+                Circle().strokeBorder(Color(csHex: 0xB9541C), lineWidth: 5)
                 if isBusy { ProgressView().tint(.black) }
             }
-            .frame(width: 80, height: 80)
+            .frame(width: 86, height: 86)
+            .contentShape(Circle())
         }
-        .buttonStyle(ShrinkStyle())
+        .buttonStyle(PressableStyle())
         .accessibilityLabel("Take photo")
     }
 }
 
 /// Round translucent button for the dark camera screen.
 struct DarkRoundButtonStyle: ButtonStyle {
+    var diameter: CGFloat = 48
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.white.opacity(isEnabled ? 1 : 0.4))
-            .frame(width: 48, height: 48)
+            .frame(width: diameter, height: diameter)
             .background(.white.opacity(configuration.isPressed ? 0.3 : 0.16), in: Circle())
             .contentShape(Circle())
-    }
-}
-
-/// Shrinks a little while pressed.
-private struct ShrinkStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.92 : 1)
-            .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }
 }

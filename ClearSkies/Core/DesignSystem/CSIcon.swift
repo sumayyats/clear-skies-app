@@ -10,6 +10,7 @@ struct CSIcon: View {
         case settings = "UISettings", sparkle = "UISparkle", plus = "UIPlus", minus = "UIMinus"
         case list = "UIList", camera = "UICamera", search = "UISearch", filter = "UIFilter"
         case envelope = "UIEnvelope", close = "UIClose", bookmark = "UIBookmark", chevron = "UIChevron"
+        case back = "UIBack", share = "UIShare", pin = "UIPin", turn = "UITurn", retake = "UIRetake", tick = "UITick"
     }
 
     let name: Name
@@ -21,10 +22,9 @@ struct CSIcon: View {
     }
 
     var body: some View {
-        Image(name.rawValue)
+        Image(decorative: name.rawValue)       // "decorative" = VoiceOver never reads it
             .renderingMode(.template)
             .resizable()
             .frame(width: size, height: size)
-            .accessibilityHidden(true)
     }
 }

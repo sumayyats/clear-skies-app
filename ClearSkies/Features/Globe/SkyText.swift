@@ -41,6 +41,15 @@ enum SkyText {
         }
     }
 
+    /// "3 new letters", "1 new letter", "No new letters"
+    static func newLetters(_ count: Int) -> String {
+        switch count {
+        case 0: String(localized: "No new letters")
+        case 1: String(localized: "1 new letter")
+        default: String(localized: "\(count) new letters")
+        }
+    }
+
     /// AQI number to its US AQI level.
     static func airQualityLevel(for aqi: Int) -> AirQualityLevel {
         switch aqi {
@@ -51,5 +60,13 @@ enum SkyText {
         case 201...300: .veryUnhealthy
         default: .hazardous
         }
+    }
+}
+
+extension Sky {
+    /// "8° Cloudy", or just "Cloudy" when we don't know the temperature it was posted in.
+    var conditionLine: String {
+        guard let temperatureC else { return condition.spokenName }
+        return "\(LocalWeatherPill.temperature(temperatureC)) \(condition.spokenName)"
     }
 }

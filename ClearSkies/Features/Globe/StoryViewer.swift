@@ -25,9 +25,8 @@ struct StoryViewer: View {
     @State private var progress = 0.0
     @State private var holding = false
     @State private var dragY: CGFloat = 0
-    @State private var showReport = false
-    @State private var showBlock = false
-    @State private var thanks: String?
+    @State private var menuBusy = false      // Report or Block is asking something
+    @State private var letter: Sky?          // the letter opened from this story
 
     private let secondsPerSky = 4.0
 
@@ -38,7 +37,7 @@ struct StoryViewer: View {
     }
 
     private var sky: Sky { reel.skies[index] }
-    private var paused: Bool { holding || showReport || showBlock || thanks != nil }
+    private var paused: Bool { holding || menuBusy || letter != nil }
 
     var body: some View {
         ZStack {
@@ -67,20 +66,11 @@ struct StoryViewer: View {
         .task(id: index) { await play() }
         .preferredColorScheme(.dark)
         .sensoryFeedback(.selection, trigger: index)
-        .confirmationDialog("Why are you reporting this?", isPresented: $showReport, titleVisibility: .visible) {
-            ForEach(ReportReason.allCases) { reason in
-                Button(reason.title) { Task { await report(reason) } }
+        .fullScreenCover(item: $letter) { sky in
+            LetterView(sky: sky) {
+                onBlocked()
+                dismiss()
             }
-            Button("Cancel", role: .cancel) {}
-        }
-        .confirmationDialog("Hide everything from this person?", isPresented: $showBlock, titleVisibility: .visible) {
-            Button("Block", role: .destructive) { Task { await block() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You won't see their skies on this phone. They won't be told.")
-        }
-        .alert(thanks ?? "", isPresented: Binding(get: { thanks != nil }, set: { if !$0 { thanks = nil } })) {
-            Button("OK") {}
         }
         // VoiceOver users can't "tap the right side", so give them actions instead.
         .accessibilityAction(named: "Next sky") { next() }
@@ -178,41 +168,27 @@ struct StoryViewer: View {
     }
 
     private var header: some View {
-        HStack(spacing: CSSpace.xs) {
-            CountryFlag(code: sky.countryCode, size: 34)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(sky.city)
-                    .font(.system(.headline, design: .rounded, weight: .heavy))
-                    .lineLimit(1)
-                HStack(spacing: 6) {
-                    Text(sky.condition.title)
-                    Text("·")
-                    Text(SkyText.postedAgo(sky.createdAt))
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: CSSpace.xs) {
+                    Text(sky.city).font(.csSubtitle).lineLimit(1).minimumScaleFactor(0.7)
                     if sky.isSample { SampleBadge() }
                 }
-                .font(.csCaption)
-                .foregroundStyle(.white.opacity(0.85))
-                // "About 120 km from London", only when you've set a home city.
-                if let away = SkyText.distanceFromHome(sky, home: env.homeCity.city) {
-                    Text(away)
-                        .font(.csCaption)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(1)
-                }
+                Text("Posted \(SkyText.postedAgo(sky.createdAt))")
+                    .font(.csCaption)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
             .foregroundStyle(.white)
             Spacer(minLength: 0)
-            Menu {
-                Button { showReport = true } label: { Label("Report", systemImage: "flag") }
-                Button(role: .destructive) { showBlock = true } label: { Label("Block this person", systemImage: "hand.raised") }
+            SafetyMenu(sky: sky, isBusy: $menuBusy) {
+                onBlocked()
+                dismiss()
             } label: {
-                Image(systemName: "ellipsis")
+                Image(systemName: "ellipsis").modifier(StoryRound())
             }
-            .menuStyle(.button)
-            .buttonStyle(DarkRoundButtonStyle())
-            .accessibilityLabel("More options")
-            Button { dismiss() } label: { Image(systemName: "xmark") }
-                .buttonStyle(DarkRoundButtonStyle())
+            Button { dismiss() } label: { Image(systemName: "xmark").modifier(StoryRound()) }
+                .buttonStyle(PressableStyle())
                 .accessibilityLabel("Close")
         }
         .padding(.horizontal, CSSpace.m)
@@ -220,50 +196,53 @@ struct StoryViewer: View {
     }
 
     private var details: some View {
-        VStack(alignment: .leading, spacing: CSSpace.xs) {
-            if let note = sky.note, !note.isEmpty {
-                Text(note)
-                    .font(.csBody)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.4), radius: 4, y: 1)
+        VStack(alignment: .leading, spacing: CSSpace.s) {
+            Text(sky.conditionLine)
+                .font(.csBody.bold())
+                .foregroundStyle(PaperInk.muted)
+                .padding(.horizontal, CSSpace.m)
+                .frame(minHeight: 44)
+                .background(.white, in: Capsule())
+            if let words = sky.letter {
+                // A long letter is cut short here. Tap it to open the envelope and read it all.
+                Button { letter = sky } label: {
+                    Text(verbatim: words)
+                        .font(.csBody)
+                        .foregroundStyle(Color(csHex: 0x2B1A10))
+                        .lineLimit(4)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, CSSpace.m)
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityHint("Opens the letter")
             }
-            if !sky.tags.isEmpty || sky.aqi != nil {
-                FlowLayout(spacing: 8) {
-                    ForEach(sky.tags, id: \.self) { raw in
-                        pill(SkyTag(rawValue: raw)?.title ?? raw)
-                    }
-                    if let aqi = sky.aqi { pill("AQI \(aqi)") }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Community report · \(SkyText.postedAgo(sky.createdAt))").font(.csBody)
+                // "About 120 km from London", only when you've set a home city.
+                if let away = SkyText.distanceFromHome(sky, home: env.homeCity.city) {
+                    Text(away).font(.csCaption)
                 }
             }
+            .foregroundStyle(.white.opacity(0.9))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, CSSpace.m)
+        .padding(.horizontal, CSSpace.l)
         .padding(.bottom, CSSpace.xl)
     }
+}
 
-    private func pill(_ text: String) -> some View {
-        Text(text)
-            .font(.system(.footnote, design: .rounded, weight: .bold))
+/// The see-through round buttons at the top of a story.
+private struct StoryRound: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .background(.white.opacity(0.2), in: Capsule())
-    }
-
-    // MARK: Report and Block
-
-    private func report(_ reason: ReportReason) async {
-        do {
-            try await env.skies.report(skyID: sky.id, reason: reason.title)
-            thanks = "Thanks for telling us. We'll take a look."
-        } catch {
-            thanks = error.localizedDescription
-        }
-    }
-
-    private func block() async {
-        await env.skies.block(authorID: sky.authorId)
-        onBlocked()
-        dismiss()
+            .frame(width: 48, height: 48)
+            .background(.white.opacity(0.1), in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 1))
+            .contentShape(Circle())
     }
 }

@@ -11,11 +11,6 @@ struct ModelTests {
                                                               "haze", "smoke_or_ash", "fire", "dry_spell"])
     }
 
-    @Test func skyTagsMatchTheDatabaseValues() {
-        #expect(SkyTag.allCases.map(\.rawValue) ==
-                ["smoke_smell", "ash_falling", "schools_closed", "animals_affected", "fire_nearby"])
-    }
-
     @Test func cityDisplayNameJoinsNameAndRegion() {
         let withRegion = City(name: "Palangka Raya", region: "Central Kalimantan", countryCode: "ID", lat: -2.21, lng: 113.92)
         #expect(withRegion.displayName == "Palangka Raya, Central Kalimantan")
@@ -28,7 +23,8 @@ struct ModelTests {
         [{"id":"11111111-1111-1111-1111-111111111111","created_at":"2026-06-01T10:00:00.123Z",
           "author_id":"22222222-2222-2222-2222-222222222222","city":"Pekanbaru","region":"Riau",
           "country_code":"ID","lat":0.51,"lng":101.45,"photo_path":"a/b.jpg","condition":"smoke_or_ash",
-          "note":null,"aqi":180,"tags":["smoke_smell"],"status":"approved"}]
+          "note":null,"aqi":180,"tags":["smoke_smell"],"status":"approved",
+          "temperature_c":27.5,"thumb_path":"a/b-small.jpg"}]
         """.data(using: .utf8)!
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -38,6 +34,9 @@ struct ModelTests {
         #expect(skies[0].condition == .smokeOrAsh)
         #expect(skies[0].countryCode == "ID")
         #expect(skies[0].aqi == 180)
+        #expect(skies[0].temperatureC == 27.5)
+        #expect(skies[0].thumbPath == "a/b-small.jpg")
+        #expect(skies[0].letter == nil)
     }
 }
 

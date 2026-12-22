@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Small pieces shared by the story viewer and the place sheet.
+// Small pieces shared by the lists, the story viewer and the place sheet.
 
 /// Why someone reports a sky or a letter.
 enum ReportReason: String, CaseIterable, Identifiable {
@@ -25,5 +25,47 @@ struct SampleBadge: View {
             .padding(.horizontal, 8)
             .frame(minHeight: 20)
             .background(Color.csSecondaryFill, in: Capsule())
+    }
+}
+
+/// One sky as a white card: photo, city, how it looked and when. Used by the list and by Your letters.
+struct SkyRow: View {
+    let sky: Sky
+    var showsFlag = false
+
+    @Environment(AppEnvironment.self) private var env
+
+    var body: some View {
+        HStack(spacing: CSSpace.s) {
+            SkyThumb(sky: sky, url: env.skies.thumbURL(for: sky), symbolSize: 36)
+                .frame(width: 62, height: 58)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if showsFlag { CountryFlag(code: sky.countryCode, size: 22).offset(x: 7, y: -7) }
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(sky.city)
+                    .font(.csSubtitle)
+                    .foregroundStyle(Color.csInk)
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text("\(sky.condition.spokenName) · \(SkyText.shortAgo(sky.createdAt))")
+                        .font(.csCaption)
+                        .foregroundStyle(Color.csInkMuted)
+                    if sky.isSample { SampleBadge() }
+                }
+            }
+            .padding(.leading, showsFlag ? CSSpace.xxs : 0)
+            Spacer(minLength: 0)
+            CSIcon(.chevron, size: 18).foregroundStyle(Color.csInkMuted)
+        }
+        .padding(.horizontal, CSSpace.s)
+        .padding(.vertical, CSSpace.s)
+        .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.csSurface, lineWidth: 1.5))
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SkyText.spokenSummary(sky))
+        .accessibilityAddTraits(.isButton)
     }
 }

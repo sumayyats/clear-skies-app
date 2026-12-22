@@ -48,6 +48,8 @@ struct PlaceMapView: View {
                 .annotationTitles(.hidden)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Map of posted skies")     // before the buttons are added, so they keep their own names
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .mapControlVisibility(.hidden)
         .safeAreaPadding(.top, 104)          // keeps Apple's own map labels clear of our bars
@@ -66,7 +68,6 @@ struct PlaceMapView: View {
                 .padding(.bottom, 129)
         }
         .onChange(of: focus) { _, new in move(to: new.region, animated: true) }
-        .accessibilityLabel("Map of posted skies")
     }
 
     // MARK: Moving

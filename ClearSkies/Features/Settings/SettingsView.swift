@@ -19,6 +19,13 @@ struct SettingsView: View {
                         Label { Text("Themes") } icon: { artwork("IconThemes") }
                     }
                     NavigationLink {
+                        SavedPlacesView()
+                    } label: {
+                        Label { Text("Saved places") } icon: {
+                            CSIcon(.bookmark, size: 22).foregroundStyle(Color.csPrimary).frame(width: 32, height: 32)
+                        }
+                    }
+                    NavigationLink {
                         HomeCityView()
                     } label: {
                         HStack {
