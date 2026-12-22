@@ -16,6 +16,8 @@ struct GlobeSceneView: View {
     /// What the ball wears now. A new theme only changes this. The 3D view itself is never rebuilt:
     /// two rebuilds at the same time could leave the new one without its frame updates, and so blank.
     @State private var paint: UnlitMaterial?
+    @State private var paintName: String?        // which theme's texture that is
+    @Environment(\.scenePhase) private var phase
     private static let ballName = "ball"
 
     var body: some View {
@@ -29,7 +31,7 @@ struct GlobeSceneView: View {
             let globe = Entity()
             let sphere = ModelEntity(mesh: .generateSphere(radius: 1), materials: [])
             sphere.name = Self.ballName
-            sphere.isEnabled = false      // hidden until its first texture is ready (see `update` below)
+            Self.dress(sphere, in: paint)      // if iOS ever makes this scene again, the ball is dressed from the start
             // Lines the painted map up with our latitude/longitude maths.
             sphere.orientation = simd_quatf(angle: Float(GlobeMath.textureYawOffset), axis: [0, 1, 0])
             globe.addChild(sphere)
@@ -54,27 +56,47 @@ struct GlobeSceneView: View {
                 appliedSize = motion.size
                 project(live: live, distance: distance, now: now, globe: globe, projector: projector)
             }
-        } update: { content in
+        } update: { [paint = paint] content in
             // Runs when `paint` changes: dress the same ball in the new texture.
-            guard let paint,
-                  let ball = content.entities.compactMap({ $0.findEntity(named: Self.ballName) }).first as? ModelEntity
-            else { return }
-            ball.model?.materials = [paint]
-            ball.isEnabled = true
+            if let ball = content.entities.compactMap({ $0.findEntity(named: Self.ballName) }).first as? ModelEntity {
+                Self.dress(ball, in: paint)
+            }
         }
         // Picking another theme cancels a load that is still busy, and a late one is thrown away,
         // so the globe always ends up in the theme you picked last.
-        .task(id: textureName) {
-            let loaded = await Self.loadPaint(textureName)
+        // Nothing loads while the app is in the background: iOS then briefly switches it to dark and back to take
+        // its two pictures for the app switcher, and the graphics chip is off limits. Coming back checks again.
+        .task(id: Wanted(name: textureName, inBackground: phase == .background)) {
+            guard phase != .background, paintName != textureName else { return }
+            let name = textureName
+            let loaded = await Self.loadPaint(name)
             guard !Task.isCancelled else { return }
-            paint = loaded
+            if let loaded {
+                paint = loaded
+                paintName = name
+            } else if paint == nil {
+                var plain = UnlitMaterial(applyPostProcessToneMap: false)      // better a plain blue ball than none
+                plain.color = .init(tint: UIColor(CSPalette.sky400))
+                paint = plain
+            }
             motion.hasMap = true
         }
         .accessibilityHidden(true)   // pins and the list carry the information for VoiceOver
     }
 
-    /// The painted map as a material. Tries three times, then settles for a plain blue ball.
-    private static func loadPaint(_ name: String) async -> UnlitMaterial {
+    private struct Wanted: Equatable {
+        let name: String
+        let inBackground: Bool
+    }
+
+    /// Puts the texture on the ball. Until the first one is ready the ball stays hidden.
+    private static func dress(_ ball: ModelEntity, in paint: UnlitMaterial?) {
+        ball.isEnabled = paint != nil
+        if let paint { ball.model?.materials = [paint] }
+    }
+
+    /// The painted map as a material. Tries three times; nil means it didn't work (the globe keeps what it wears).
+    private static func loadPaint(_ name: String) async -> UnlitMaterial? {
         // No tone mapping: the globe shows exactly the colours painted in the texture.
         var material = UnlitMaterial(applyPostProcessToneMap: false)
         for _ in 1...3 where !Task.isCancelled {
@@ -85,8 +107,7 @@ struct GlobeSceneView: View {
             }
             try? await Task.sleep(for: .seconds(0.5))
         }
-        material.color = .init(tint: UIColor(CSPalette.sky400))
-        return material
+        return nil
     }
 
     /// Works out where each pin sits on screen. Only when something changed. While the globe turns by itself
