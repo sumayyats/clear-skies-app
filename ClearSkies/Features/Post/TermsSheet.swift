@@ -25,10 +25,10 @@ struct TermsSheet: View {
     private var page: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: CSSpace.m) {
-                    OrangiView(pose: .hello, mood: .still, height: 150)
+                VStack(spacing: CSSpace.xs) {
+                    OrangiView(pose: .hello, mood: .still, height: 96)
                     Text("Before you post")
-                        .font(.csHeadline).csTightHeading()
+                        .font(.csTitle).csTightHeading()
                         .foregroundStyle(Color.csInk)
                         .accessibilityAddTraits(.isHeader)
                     Text("Clear Skies is a kind, shared space. A few simple rules keep it that way.")
@@ -36,21 +36,24 @@ struct TermsSheet: View {
                         .foregroundStyle(Color.csInkMuted)
                         .multilineTextAlignment(.center)
 
-                    RuleCards()
-
-                    HStack(spacing: CSSpace.m) {
-                        NavigationLink("Terms of use") { LegalPage.terms }
-                        NavigationLink("Privacy policy") { LegalPage.privacy }
-                    }
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.csPrimary)
-                    .frame(minHeight: 44)
+                    RuleCards(compact: true)
                 }
                 .padding(.horizontal, CSSpace.m)
-                .padding(.top, CSSpace.xl)
+                .padding(.top, CSSpace.m)
             }
+            // With large text it still scrolls: the bar on the side shows for a moment to say so.
+            .scrollIndicatorsFlash(onAppear: true)
 
-            VStack(spacing: CSSpace.s) {
+            VStack(spacing: CSSpace.xs) {
+                // Always in view, so people can read them before they agree.
+                HStack(spacing: CSSpace.l) {
+                    NavigationLink("Terms of use") { LegalPage.terms }
+                    NavigationLink("Privacy policy") { LegalPage.privacy }
+                }
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(Color.csPrimary)
+                .frame(minHeight: 44)
+
                 Toggle(isOn: $agreed) {
                     Text("I agree to the terms and will follow these rules.")
                         .font(.csBody)

@@ -22,7 +22,6 @@ struct YourLettersView: View {
                     SavedPlacesView()
                 } label: {
                     Text(env.saved.cities.isEmpty ? "Add a place" : "Saved places")
-                        .foregroundStyle(env.saved.cities.isEmpty ? Color.csPrimaryForeground : .csPrimary)   // orange link, not blue
                 }
                 .buttonStyle(CSButtonStyle(kind: env.saved.cities.isEmpty ? .primary : .text, fullWidth: true))
             }

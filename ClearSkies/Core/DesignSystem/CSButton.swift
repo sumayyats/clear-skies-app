@@ -5,7 +5,7 @@ import SwiftUI
 //   primary   orange: the main action (one per screen)
 //   secondary peach: supporting action beside a primary
 //   outline   white with ink border: neutral choices, filters, cancel
-//   text      blue text, no fill: low-priority links
+//   text      orange text, no fill: low-priority links
 //   leaf      green: prevention, donating, success
 //   ember     dark red: urgent or destructive only
 //
@@ -83,7 +83,7 @@ struct CSButtonStyle: ButtonStyle {
         case .primary: return .csPrimaryForeground
         case .secondary: return .csOnSecondaryFill
         case .outline: return .csInk
-        case .text: return .csSecondary
+        case .text: return .csPrimary
         case .leaf: return .csAccentForeground
         case .ember: return .csAlertForeground
         }
