@@ -1,12 +1,39 @@
 # Clear Skies (iPhone app)
 
-An awareness app about forest fires and haze, starting with Indonesia (Kalimantan, Sumatera, Papua) and neighbouring countries, then forest burning worldwide. **Main feature:** people post a picture of the sky where they are, and everyone sees those skies on an interactive 3D globe. The home screen IS the globe.
+A weather app where people share the sky above them, so others can see what it is like elsewhere, prepare for a trip and notice climate hazards. It is for a global audience; Indonesia is one example among many. **Main feature:** people post a picture of their sky with a short letter, and everyone sees those skies on an interactive 3D globe. The home screen IS the globe. It is not an official alert or forecasting service.
 
 Mascot: **Orangi**, an orangutan. Tone: warm, calm, factual. Never scary, never preachy, never political attacks. Feel: CLEAN, CUTE, SIMPLE, lots of breathing room, native iOS.
 
 The owner (Mayya, who builds the app) is a designer who is learning to code. **Explain in plain language, keep files small, comment anything non-obvious, and say exactly how to run things in Xcode.**
 
 A sister project, the card game "Orangi's Clear Skies" (web, `~/Clear Skies Project`), is separate. **Never modify it.** Orangi artwork may be copied from it.
+
+## Design: what to build from
+**The design source of truth is the Figma section [ClearSkies](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030)** (file key `Hlcs7bfqxONwuCEKjefy4y`, page "Clear Skies v2 · app redesign", node `133:1030`). Where it differs from this file or from the current code, follow Figma and ask if unsure. **The Swift code has not been updated to this design yet.**
+
+Concept: a weather diary for anyone, anywhere. You photograph your sky like a polaroid, then write a short letter about it.
+
+| Screen | Node |
+|---|---|
+| 01 Home (globe, weather pill, settings, Post your sky, search) | `142:22` |
+| 02 Place preview | `143:17` |
+| 3 Story viewer | `133:1254` |
+| 03a Letter arrives (envelope front, stamp) | `143:63` |
+| 03b Letter arrives (wax seal) | `133:855` |
+| 04 Letter and polaroid | `143:86` |
+| 05 Polaroid details (back) | `143:107` |
+| 06 Camera | `145:17` |
+| 06 Camera, photo taken | `133:1141` |
+| 07 Sky condition (10 choices) | `145:37` |
+| 08 Write the letter (400 characters) | `145:71` |
+| 09 Sent for review | `145:102` |
+| 10 List view | `145:119` |
+| 11 Settings | `145:148` |
+
+- Icons: Figma page "Icon library" (node `155:17`). Painted icons are used as-is, never redrawn or recoloured.
+- Button labels: 17pt SF Pro Rounded Semibold.
+- Letters use a typewriter face (Special Elite in Figma). Everything else is SF Pro Rounded.
+- Paper is texture only (envelope, letter, stamp, wax seal). No added illustrations.
 
 ## Stack
 - Swift + SwiftUI, iPhone only, portrait only, **minimum iOS 18**. Xcode 27. Native components first (TabView, sheets with detents, ShareLink, PhotosPicker, materials). Do not build replacements for system chrome.
@@ -46,10 +73,10 @@ xcodebuild test -project ClearSkies.xcodeproj -scheme ClearSkies -destination 'p
 ```
 In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
 
-## Design system (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
+## Design system in the current code (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
 - Brand system page `4:54`, Orangi page `0:1`, Orangi poses `22:511`, country flags `12:331`.
 - Colours live in `Assets.xcassets` as colour sets named after Figma variables (`SemanticPrimary`, `PaletteSky400`...). Use `.csPrimary`, `.csInk`, `CSPalette.sky400`. **Dark values are proposals** (Figma has light only). Red sky `#C0392B` is a proposal.
-- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. No handwritten font (brand system is SF Pro Rounded only).
+- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. The only other face is the typewriter one for letters (see Design above).
 - Shapes: pill for anything you tap, 28 for cards, 16 for inputs.
 - Buttons: `CSButtonStyle` (primary, secondary, outline, text, leaf, ember), `CSFloatingButtonStyle` (solid orange, soft shadow, **no gradients**), `CSGlassButtonStyle`, `CSIconButtonStyle`.
 - Surfaces: `csGlass` (native Liquid Glass on iOS 26+, material before) and `csFrozen` (icy look). Use sparingly.

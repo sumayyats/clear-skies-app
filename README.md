@@ -1,12 +1,16 @@
 # Clear Skies
 
-Clear Skies is an iPhone app for sharing photos of the sky and seeing what it looks like where others are. Post a photo from your city, explore skies from around the world on an interactive globe, and tap a place to see its skies as photo stories.
+Clear Skies is an iPhone weather diary: share a photo of your sky with a short letter, and see what it looks like where others are. Post a photo from your city, explore skies from around the world on an interactive globe, and tap a place to see its skies as photo stories.
 
 From everyday weather to wildfire haze, Clear Skies invites you to notice how skies change and see the world through someone else's eyes. The project began with a focus on raising awareness of forest fires and haze in Indonesia. Orangi the orangutan is the app's mascot.
 
 > Part of the Clear Skies Project. The sister project, the card game "Orangi's Clear Skies", lives in a separate repository.
 
-## Features
+## Design
+
+The app is being redesigned around polaroids and letters. The design to build from is in [Figma](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030). Details are in [CLAUDE.md](CLAUDE.md).
+
+## Features in the current build
 
 - **Globe home screen.** A painted 3D globe (RealityKit) with area bubbles. Each bubble shows the most common sky condition, and a number shows skies you haven't watched yet.
 - **Post your sky.** Take or pick a photo, choose a city, tag the sky, and add an optional note. Posts are checked before they appear.

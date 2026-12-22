@@ -1,5 +1,13 @@
 # TODO (things only you can do or confirm)
 
+## New Figma design: please decide before it is built
+- [ ] **Envelope button** on Place preview (it replaced Share): what does tapping it do, and do you still want sharing?
+- [ ] **Write back** (screen 04): replies need their own review, report and block rules.
+- [ ] **Names on letters** ("Aisyah wrote..."): posting is anonymous today. Decide whether people choose a display name.
+- [ ] **Extra details** (screen 05: smell, visibility, mask): are these asked when posting? Screens 07 and 08 do not ask for them.
+- [ ] **Temperature and air quality** must come from a real data source, with its credit shown.
+- [ ] **Saved places** (Settings) is new and needs building.
+
 ## Needed before App Store
 - [ ] **Apple Developer account** (paid) and a real **bundle identifier**. The project keeps a placeholder until then.
 - [ ] **App Store Connect**: create the app record, fill the App Privacy "nutrition label" (see below), add screenshots, age rating.
