@@ -18,7 +18,7 @@ final class MockSkyRepository: SkyRepository {
 
     func listApproved() async throws -> [Sky] {
         try rehearseOffline()
-        skies
+        return skies
             .filter { $0.status == .approved && !blocks.contains($0.authorId) }
             .sorted { $0.createdAt > $1.createdAt }
     }
