@@ -21,14 +21,21 @@ struct LetterView: View {
         ZStack {
             SceneBackground()
             VStack(spacing: 0) {
-                topBar
+                topBar.zIndex(1)          // a turning or scrolling page stays behind the buttons
                 switch stage {
                 case .envelope, .seal: arriving.transition(.opacity)
-                case .letter:
-                    LetterPage(sky: sky, photoURL: env.skies.photoURL(for: sky)) { go(.photoBack) }
-                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                case .photoBack:
-                    PhotoBack(sky: sky) { go(.letter) }.transition(.opacity)
+                // One case for both sides, so the page turns over in place instead of being swapped.
+                case .letter, .photoBack:
+                    FlipCard(flipped: stage == .photoBack) {
+                        LetterPage(sky: sky, photoURL: env.skies.photoURL(for: sky)) { go(.photoBack) }
+                    } back: {
+                        PhotoBack(sky: sky)
+                    }
+                    .overlay(alignment: .bottom) {
+                        if stage == .photoBack { flipButton.transition(.opacity) }
+                    }
+                    // Opening: the letter grows out of the middle, where the envelope was.
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
                 }
             }
         }
@@ -74,6 +81,22 @@ struct LetterView: View {
         }
         .padding(.horizontal, CSSpace.m)
         .padding(.vertical, CSSpace.xs)
+    }
+
+    /// Stays still while the photo turns.
+    private var flipButton: some View {
+        Button { go(.letter) } label: {
+            Text("Flip to photo")
+                .font(.csButton)
+                .foregroundStyle(Color.csInk)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Color.csBackground, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.csBorder, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .padding(.horizontal, CSSpace.xl)
+        .padding(.bottom, CSSpace.xl)
     }
 
     // MARK: The envelope

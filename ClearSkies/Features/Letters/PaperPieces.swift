@@ -130,7 +130,7 @@ extension Sky {
     var polaroidCaption: String { "\(city) · \(condition.spokenName.localizedLowercase)" }
 }
 
-/// Turns something over, like a card. With Reduce Motion it simply changes sides.
+/// Turns something over in place, like a card. With Reduce Motion it fades from one side to the other.
 struct FlipCard<Front: View, Back: View>: View {
     let flipped: Bool
     @ViewBuilder var front: Front
@@ -139,27 +139,42 @@ struct FlipCard<Front: View, Back: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle = 0.0
     @State private var showsBack = false
+    /// True in the second half of a turn: the side is mirrored first, because turning mirrors it again.
+    @State private var mirrored = false
+    /// Counts the turns, so a quick second tap makes the first turn's leftovers do nothing.
+    @State private var turnNumber = 0
 
     var body: some View {
-        Group {
-            // The back is mirrored first, because turning the card mirrors it again.
-            if showsBack { back.scaleEffect(x: -1) } else { front }
+        ZStack {
+            if showsBack { back.transition(.opacity) } else { front.transition(.opacity) }
         }
+        .scaleEffect(x: mirrored ? -1 : 1)
         .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
         .onChange(of: flipped) { _, new in turn(toBack: new) }
     }
 
     private func turn(toBack: Bool) {
-        let target = toBack ? 180.0 : 0.0
+        turnNumber += 1
+        let thisTurn = turnNumber
         guard !reduceMotion else {
-            angle = target
-            showsBack = toBack
+            angle = 0
+            mirrored = false
+            withAnimation(.easeInOut(duration: 0.2)) { showsBack = toBack }
             return
         }
-        // Half a turn: at 90° the card is edge-on, so nobody sees the sides swap.
-        withAnimation(.easeIn(duration: 0.22)) { angle = 90 } completion: {
+        // To the back it turns one way, to the front the other way. A turn already going keeps its way.
+        let way: Double = angle == 0 ? (toBack ? 1 : -1) : (angle > 0 ? 1 : -1)
+        // At 90° the card is edge-on, so nobody sees the sides swap.
+        withAnimation(.easeIn(duration: 0.22)) { angle = 90 * way } completion: {
+            guard thisTurn == turnNumber else { return }
             showsBack = toBack
-            withAnimation(.easeOut(duration: 0.28)) { angle = target }
+            mirrored = true
+            withAnimation(.easeOut(duration: 0.28)) { angle = 180 * way } completion: {
+                guard thisTurn == turnNumber else { return }
+                // Mirrored + half a turn looks the same as lying flat. Flat keeps taps and scrolling simple.
+                angle = 0
+                mirrored = false
+            }
         }
     }
 }

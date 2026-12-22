@@ -5,54 +5,54 @@ import SwiftUI
 
 struct PhotoBack: View {
     let sky: Sky
-    var onFlip: () -> Void
 
     var body: some View {
-        VStack(spacing: CSSpace.m) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("\(sky.city), \(CountryFlag.name(for: sky.countryCode))")
-                        .font(.csTitle).csTightHeading()
-                        .foregroundStyle(PaperInk.letter)
-                        .accessibilityAddTraits(.isHeader)
-                    // No clock time: we don't know the time zone it was posted in.
-                    Text("\(sky.createdAt.formatted(.dateTime.day().month(.wide))) · \(SkyText.postedAgo(sky.createdAt))")
-                        .font(.csCaption)
-                        .foregroundStyle(PaperInk.muted)
-                        .padding(.bottom, CSSpace.l)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                place
+                    .foregroundStyle(PaperInk.letter)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                // No clock time: we don't know the time zone it was posted in.
+                Text("\(sky.createdAt.formatted(.dateTime.day().month(.wide))) · \(SkyText.postedAgo(sky.createdAt))")
+                    .font(.csCaption)
+                    .foregroundStyle(PaperInk.muted)
+                    .padding(.top, 4)
+                    .padding(.bottom, CSSpace.l)
 
-                    row("Sky", sky.condition.spokenName)
-                    if let degrees = sky.temperatureC { row("Temperature", LocalWeatherPill.temperature(degrees)) }
-                    if let aqi = sky.aqi { row("Air quality", "\(aqi) · \(SkyText.airQualityLevel(for: aqi).name)") }
+                row("Sky", sky.condition.spokenName)
+                if let degrees = sky.temperatureC { row("Temperature", LocalWeatherPill.temperature(degrees)) }
+                if let aqi = sky.aqi { row("Air quality", "\(aqi) · \(SkyText.airQualityLevel(for: aqi).name)") }
 
-                    Text("City only. No exact location is saved.")
-                        .font(.csCaption)
-                        .foregroundStyle(PaperInk.muted)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 40)
-                }
-                .padding(.horizontal, 26)
-                .padding(.vertical, 32)
-                .background { PaperSheet() }
-                .padding(.horizontal, 30)
-                .padding(.top, 28)
-                .padding(.bottom, 50)
+                Text("City only. No exact location is saved.")
+                    .font(.csCaption)
+                    .foregroundStyle(PaperInk.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 40)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.horizontal, 26)
+            .padding(.vertical, 32)
+            .background { PaperSheet() }
+            .padding(.horizontal, 30)
+            .padding(.top, 28)
+            .padding(.bottom, 130)          // room for "Flip to photo"
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
 
-            Button(action: onFlip) {
-                Text("Flip to photo")
-                    .font(.csButton)
-                    .foregroundStyle(Color.csInk)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Color.csBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.csBorder, lineWidth: 1))
-                    .contentShape(Capsule())
+    /// "London, United Kingdom" on one line, a little smaller if needed. Only a very long name,
+    /// or very large text, goes on two lines: the city, then the country.
+    private var place: some View {
+        let country = CountryFlag.name(for: sky.countryCode)
+        return ViewThatFits(in: .horizontal) {
+            Text("\(sky.city), \(country)").font(.csTitle).csTightHeading().lineLimit(1)
+            Text("\(sky.city), \(country)").font(.system(.title2, design: .rounded, weight: .bold)).lineLimit(1)
+            Text("\(sky.city), \(country)").font(.csSubtitle).lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: sky.city).font(.csTitle).csTightHeading()
+                Text(verbatim: country).font(.csSubtitle)
             }
-            .buttonStyle(PressableStyle())
-            .padding(.horizontal, CSSpace.xl)
-            .padding(.bottom, CSSpace.xl)
         }
     }
 

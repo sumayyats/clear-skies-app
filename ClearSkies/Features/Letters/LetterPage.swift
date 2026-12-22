@@ -23,6 +23,7 @@ struct LetterPage: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+        .scrollClipDisabled()          // or the top of the flag is cut off
     }
 
     private var words: some View {
