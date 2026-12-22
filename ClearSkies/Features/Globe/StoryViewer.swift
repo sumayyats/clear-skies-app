@@ -21,21 +21,19 @@ struct StoryViewer: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var index: Int
-    @State private var progress = 0.0
+    @State private var position: StoryPosition
     @State private var holding = false
     @State private var dragY: CGFloat = 0
-    @State private var menuBusy = false      // Report or Block is asking something
+    @State private var menuBusy = false      // "...", Report or Block is open
     @State private var letter: Sky?          // the letter opened from this story
-
-    private let secondsPerSky = 4.0
 
     init(reel: StoryReel, onBlocked: @escaping () -> Void = {}) {
         self.reel = reel
         self.onBlocked = onBlocked
-        _index = State(initialValue: min(max(0, reel.start), max(0, reel.skies.count - 1)))
+        _position = State(initialValue: StoryPosition(count: reel.skies.count, start: reel.start))
     }
 
+    private var index: Int { position.index }
     private var sky: Sky { reel.skies[index] }
     private var paused: Bool { holding || menuBusy || letter != nil }
 
@@ -82,15 +80,14 @@ struct StoryViewer: View {
 
     /// Fills the progress bar over 4 seconds, then moves on. Restarts whenever `index` changes.
     private func play() async {
-        progress = 0
         env.seen.mark(sky.id)          // watching a sky removes it from the "new" count
-        guard !reduceMotion else { progress = 1; return }
+        guard !reduceMotion else { return }
         let tick = 0.03
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(tick))
+            if Task.isCancelled { return }       // you moved to another sky: its own turn has started
             if paused { continue }
-            progress += tick / secondsPerSky
-            if progress >= 1 {
+            if position.play(for: tick) {
                 next()
                 return
             }
@@ -98,11 +95,11 @@ struct StoryViewer: View {
     }
 
     private func next() {
-        if index + 1 < reel.skies.count { index += 1 } else { dismiss() }
+        if !position.next() { dismiss() }
     }
 
     private func previous() {
-        if progress > 0.15 || index == 0 { progress = 0; Task { await play() } } else { index -= 1 }
+        position.back(autoplays: !reduceMotion)      // the same `play` carries on: never start a second one
     }
 
     // MARK: Pieces
@@ -158,7 +155,7 @@ struct StoryViewer: View {
                     .overlay(alignment: .leading) {
                         GeometryReader { geo in
                             Capsule().fill(.white)
-                                .frame(width: geo.size.width * (i < index ? 1 : (i == index ? progress : 0)))
+                                .frame(width: geo.size.width * (i < index ? 1 : (i == index ? (reduceMotion ? 1 : position.progress) : 0)))
                         }
                     }
             }

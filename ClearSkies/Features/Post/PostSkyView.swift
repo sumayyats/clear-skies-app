@@ -9,6 +9,7 @@ import SwiftUI
 struct PostSkyView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.globeTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model = PostSkyModel()
@@ -26,6 +27,9 @@ struct PostSkyView: View {
             case .sent: SentView(condition: model.condition ?? .clear) { dismiss() }.transition(.opacity)
             }
         }
+        .followsTheme()
+        // The camera screen is dark in every theme, so the clock and battery at the top turn white there.
+        .preferredColorScheme(model.step == .photo || theme.isDark ? .dark : .light)
         .animation(reduceMotion ? nil : .spring(duration: 0.35), value: model.step)
         .onAppear { if model.city == nil { model.city = env.homeCity.city } }
         .task(id: model.city) { await model.loadWeather() }
