@@ -96,10 +96,10 @@ struct PlaceWeatherView: View {
 
     private func details(_ weather: PlaceWeather) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-            detail("Feels like", weather.feelsLikeC.map(LocalWeatherPill.temperature))
-            detail("Wind", weather.windKmh.map(Self.wind))
-            detail("Humidity", weather.humidity.map(Self.percent))
-            detail("Rain chance", weather.rainChance.map(Self.percent))
+            detail("Feels like", weather.feelsLikeC.map { LocalWeatherPill.temperature($0) })
+            detail("Wind", weather.windKmh.map { Self.wind($0) })
+            detail("Humidity", weather.humidity.map { Self.percent($0) })
+            detail("Rain chance", weather.rainChance.map { Self.percent($0) })
         }
     }
 

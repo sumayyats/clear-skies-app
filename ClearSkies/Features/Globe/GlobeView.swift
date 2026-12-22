@@ -104,13 +104,14 @@ struct GlobeView: View {
     // parts of the globe impossible to turn or pinch. A quick tap on a pin still opens it.
 
     private var turnGesture: some Gesture {
-        DragGesture(minimumDistance: 8)
+        DragGesture(minimumDistance: 6)
             .onChanged { value in
                 // iOS can cancel a drag without telling us (a call comes in), so also check it is the same drag.
                 if drag == nil || dragBegan != value.startLocation {
                     beginInteraction()
                     dragBegan = value.startLocation
-                    drag = GlobeDrag(at: value.location, camera: motion.base, size: motion.size)
+                    // Hold the spot you first touched, not the one reached once iOS was sure it was a drag.
+                    drag = GlobeDrag(at: value.startLocation, camera: motion.base, size: motion.size)
                 }
                 follow(value.location)
             }

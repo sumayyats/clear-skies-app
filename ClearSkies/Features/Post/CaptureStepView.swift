@@ -246,7 +246,7 @@ struct SunShutter: View {
             }
             .frame(width: 80, height: 80)
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(ShrinkStyle())
         .accessibilityLabel("Take photo")
     }
 }
@@ -265,7 +265,7 @@ struct DarkRoundButtonStyle: ButtonStyle {
 }
 
 /// Shrinks a little while pressed.
-struct PressableStyle: ButtonStyle {
+private struct ShrinkStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

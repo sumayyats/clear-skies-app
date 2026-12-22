@@ -84,7 +84,9 @@ struct GlobeSceneView: View {
             let toCamera = simd_normalize(cameraPosition - world)
             let facing = Double(simd_dot(normal, toCamera))
             guard facing > 0.02,
-                  let point = projector.project(point: world, to: .local) else { continue }
+                  let point = projector.project(point: world, to: .local),
+                  point != .zero      // "top left corner" is what RealityKit answers before it is ready
+            else { continue }
             result[target.id] = .init(point: point, facing: min(1, facing * 2.5))
         }
         // Only hand SwiftUI new positions when they really changed (saves redraws).
@@ -94,7 +96,7 @@ struct GlobeSceneView: View {
         // Retry a few times if nothing could be placed (RealityKit may not be ready right at launch),
         // but not forever: with every pin on the far side of the globe, empty is the right answer.
         if result.isEmpty && !motion.targets.isEmpty { motion.emptyRetries += 1 } else { motion.emptyRetries = 0 }
-        motion.needsProjection = motion.size == .zero || (result.isEmpty && !motion.targets.isEmpty && motion.emptyRetries < 20)
+        motion.needsProjection = motion.size == .zero || (result.isEmpty && !motion.targets.isEmpty && motion.emptyRetries < 120)
     }
 }
 
