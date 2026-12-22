@@ -6,6 +6,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.globeTheme) private var theme
 
     var body: some View {
         NavigationStack {
@@ -30,6 +31,8 @@ struct SettingsView: View {
         }
         .tint(Color.csPrimary)
         .presentationDetents([.large])
+        // An open sheet doesn't follow the app when you pick a theme, so it is told here too.
+        .preferredColorScheme(env.themes.isAutomatic ? nil : (theme.isDark ? .dark : .light))
     }
 
     private func link<Page: View>(_ icon: String, _ title: LocalizedStringKey, _ detail: Text?,

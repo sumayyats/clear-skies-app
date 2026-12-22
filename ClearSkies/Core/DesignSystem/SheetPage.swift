@@ -34,6 +34,7 @@ struct SheetPage<Content: View>: View {
                 .padding(.bottom, CSSpace.xs)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .followsTheme()
     }
 }
 
@@ -53,5 +54,6 @@ struct CardPage<Content: View>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .followsTheme()
     }
 }

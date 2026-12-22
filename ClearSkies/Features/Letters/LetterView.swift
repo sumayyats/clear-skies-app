@@ -15,6 +15,7 @@ struct LetterView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stage = Stage.envelope
+    @State private var turning = false           // true while the photo turns over
     @State private var sharePicture: Image?      // made once the photo has loaded
 
     var body: some View {
@@ -27,7 +28,7 @@ struct LetterView: View {
                 // One case for both sides, so the page turns over in place instead of being swapped.
                 case .letter, .photoBack:
                     FlipCard(flipped: stage == .photoBack) {
-                        LetterPage(sky: sky, photoURL: env.skies.photoURL(for: sky)) { go(.photoBack) }
+                        LetterPage(sky: sky, photoURL: env.skies.photoURL(for: sky)) { turn(to: .photoBack) }
                     } back: {
                         PhotoBack(sky: sky)
                     }
@@ -48,8 +49,20 @@ struct LetterView: View {
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.45)) { stage = next }
     }
 
+    /// Turns the photo over. Taps do nothing until it lies flat again: changing direction halfway once made it stick.
+    private func turn(to side: Stage) {
+        guard !turning else { return }
+        turning = true
+        go(side)
+        Task {
+            try? await Task.sleep(for: .seconds(0.55))      // a little longer than the turn in FlipCard
+            turning = false
+        }
+    }
+
     private func goBack() {
-        if stage == .photoBack { go(.letter) } else { dismiss() }
+        guard !turning else { return }
+        if stage == .photoBack { turn(to: .letter) } else { dismiss() }
     }
 
     // MARK: Top bar
@@ -85,7 +98,7 @@ struct LetterView: View {
 
     /// Stays still while the photo turns.
     private var flipButton: some View {
-        Button { go(.letter) } label: {
+        Button { turn(to: .letter) } label: {
             Text("Flip to photo")
                 .font(.csButton)
                 .foregroundStyle(Color.csInk)

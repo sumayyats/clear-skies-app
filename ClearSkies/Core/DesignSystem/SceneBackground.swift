@@ -16,3 +16,17 @@ struct SceneBackground: View {
         .ignoresSafeArea()
     }
 }
+
+extension View {
+    /// Light or dark to match the theme, right away. iOS doesn't always tell a page that is already open
+    /// (Settings, behind Themes) that the app went from dark to light, so its cards could stay dark.
+    func followsTheme() -> some View { modifier(FollowsTheme()) }
+}
+
+private struct FollowsTheme: ViewModifier {
+    @Environment(\.globeTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content.environment(\.colorScheme, theme.isDark ? .dark : .light)
+    }
+}
