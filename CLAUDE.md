@@ -84,6 +84,7 @@ In Xcode: pick **iPhone 17** at the top, press Cmd+R to run, Cmd+U to test.
 - Flags: `CountryFlag(code:)` uses `flag-xx` SVGs from the Figma flag page; emoji only if missing. Palestine is `PS`.
 
 ## Globe performance notes
+- A theme change swaps the texture on the same ball. Never rebuild the 3D view (no `.id(theme)`): quick rebuilds once left the globe blank until a restart.
 - Zoom: +/− buttons in the corner, pinch (0.6–3.5×). Tapping a bubble of several places zooms in two gentle steps, then opens the map. Keep decoration views (shading, shadow) from changing the globe's layout size: an oversized child once pushed the whole ball off-centre.
 - Pins live in their own view (`PinsLayer`) so the ~30 updates a second only redraw pins, not the 3D view. No endless pin animations. Gestures sit on the whole globe (a drag that starts on a pin still turns it). Judge smoothness in a **Release** build or on a real phone: Debug builds (Xcode's default Run) are much slower.
 

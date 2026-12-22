@@ -36,9 +36,8 @@ struct GlobeView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                // A new theme means a new texture: .id rebuilds the 3D view (the camera is kept in `motion`).
+                // A new theme only swaps the texture on the same ball (don't add .id here: see GlobeSceneView).
                 GlobeSceneView(motion: motion, textureName: theme.textureName)
-                    .id(theme)
                 GlobeShading(motion: motion, size: geo.size, theme: theme)
                 // Pins redraw ~30 times a second while the globe moves. They live in their own view
                 // so ONLY they redraw, not the 3D view, shading and gestures.
@@ -67,7 +66,6 @@ struct GlobeView: View {
                 if reduceMotion { motion.autoTurning = false } else { motion.resumeAutoTurn() }
             }
             .onChange(of: geo.size) { motion.size = geo.size }
-            .onChange(of: theme) { motion.needsProjection = true }
             .onChange(of: lookAt) { _, new in
                 guard let new else { return }
                 motion.freeze()
