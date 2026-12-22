@@ -76,6 +76,7 @@ private struct SavedPlaceRow: View {
         }
         .padding(CSSpace.m)
         .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardOutline()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .task(id: city.id) { weather = try? await OpenMeteoWeather().current(lat: city.lat, lng: city.lng) }

@@ -62,7 +62,7 @@ struct SkyRow: View {
         .padding(.horizontal, CSSpace.s)
         .padding(.vertical, CSSpace.s)
         .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.csSurface, lineWidth: 1.5))
+        .cardOutline()
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SkyText.spokenSummary(sky))

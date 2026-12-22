@@ -49,6 +49,7 @@ struct CardRow: View {
         .frame(maxWidth: .infinity, minHeight: 60)
         .background(highlighted ? Color.csSecondaryPressed : .csBackground,
                     in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardOutline()
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -97,5 +98,13 @@ struct CardText: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(CSSpace.m)
         .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardOutline()
+    }
+}
+
+extension View {
+    /// A thin edge, so a white card can still be seen where the backdrop is white too.
+    func cardOutline() -> some View {
+        overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.csBorder, lineWidth: 1))
     }
 }

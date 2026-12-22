@@ -26,6 +26,8 @@ struct SentView: View {
                     .padding(.top, 162)
                     .accessibilityHidden(true)
             }
+            // Fades in as one picture. Otherwise you'd see Orangi through the half-faded envelope.
+            .compositingGroup()
             VStack(spacing: 10) {
                 Text("Sent for review")
                     .font(.csTitle).csTightHeading()

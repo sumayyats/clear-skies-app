@@ -9,7 +9,7 @@ The owner (Mayya, who builds the app) is a designer who is learning to code. **E
 A sister project, the card game "Orangi's Clear Skies" (web, `~/Clear Skies Project`), is separate. **Never modify it.** Orangi artwork may be copied from it.
 
 ## Design: what to build from
-**The design source of truth is the Figma section [ClearSkies](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030)** (file key `Hlcs7bfqxONwuCEKjefy4y`, page "Clear Skies v2 · app redesign", node `133:1030`). Where it differs from this file or from the current code, follow Figma and ask if unsure. **The Swift code has not been updated to this design yet.**
+**The design source of truth is the Figma section [ClearSkies](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030)** (file key `Hlcs7bfqxONwuCEKjefy4y`, page "Clear Skies v2 · app redesign", node `133:1030`). Where it differs from this file or from the current code, follow Figma and ask if unsure. The Swift code follows this design (December 2026).
 
 Concept: a weather diary for anyone, anywhere. You photograph your sky like a polaroid, then write a short letter about it.
 

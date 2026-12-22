@@ -137,44 +137,41 @@ struct FlipCard<Front: View, Back: View>: View {
     @ViewBuilder var back: Back
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var angle = 0.0
-    @State private var showsBack = false
-    /// True in the second half of a turn: the side is mirrored first, because turning mirrors it again.
-    @State private var mirrored = false
-    /// Counts the turns, so a quick second tap makes the first turn's leftovers do nothing.
-    @State private var turnNumber = 0
 
     var body: some View {
+        // Both sides are always there (one is invisible), so the arriving side is ready and sharp when it
+        // comes into view. An invisible side can't be tapped, and VoiceOver skips it.
         ZStack {
-            if showsBack { back.transition(.opacity) } else { front.transition(.opacity) }
+            front.modifier(CardSide(turn: flipped ? 1 : 0, isBack: false, fades: reduceMotion))
+            back.modifier(CardSide(turn: flipped ? 1 : 0, isBack: true, fades: reduceMotion))
         }
-        .scaleEffect(x: mirrored ? -1 : 1)
-        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
-        .onChange(of: flipped) { _, new in turn(toBack: new) }
+        .animation(.easeInOut(duration: reduceMotion ? 0.2 : 0.5), value: flipped)
+    }
+}
+
+/// One side of the card. `turn` runs from 0 (front up) to 1 (back up), and SwiftUI calls this for every step.
+private struct CardSide: ViewModifier, Animatable {
+    var turn: Double
+    let isBack: Bool
+    let fades: Bool
+
+    var animatableData: Double {
+        get { turn }
+        set { turn = newValue }
     }
 
-    private func turn(toBack: Bool) {
-        turnNumber += 1
-        let thisTurn = turnNumber
-        guard !reduceMotion else {
-            angle = 0
-            mirrored = false
-            withAnimation(.easeInOut(duration: 0.2)) { showsBack = toBack }
-            return
-        }
-        // To the back it turns one way, to the front the other way. A turn already going keeps its way.
-        let way: Double = angle == 0 ? (toBack ? 1 : -1) : (angle > 0 ? 1 : -1)
-        // At 90° the card is edge-on, so nobody sees the sides swap.
-        withAnimation(.easeIn(duration: 0.22)) { angle = 90 * way } completion: {
-            guard thisTurn == turnNumber else { return }
-            showsBack = toBack
-            mirrored = true
-            withAnimation(.easeOut(duration: 0.28)) { angle = 180 * way } completion: {
-                guard thisTurn == turnNumber else { return }
-                // Mirrored + half a turn looks the same as lying flat. Flat keeps taps and scrolling simple.
-                angle = 0
-                mirrored = false
-            }
-        }
+    func body(content: Content) -> some View {
+        content
+            // The front goes from 0 to 180 degrees, the back from -180 to 0, so each side lies flat when it is up.
+            .rotation3DEffect(.degrees(fades ? 0 : 180 * (isBack ? turn - 1 : turn)),
+                              axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+            .opacity(visibility)
+            .allowsHitTesting((turn >= 0.5) == isBack)
+            .accessibilityHidden((turn >= 0.5) != isBack)
+    }
+
+    private var visibility: Double {
+        if fades { return isBack ? turn : 1 - turn }
+        return (turn >= 0.5) == isBack ? 1 : 0       // edge-on halfway, so nobody sees the sides swap
     }
 }

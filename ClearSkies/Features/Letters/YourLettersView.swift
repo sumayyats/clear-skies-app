@@ -100,6 +100,7 @@ struct LetterNote: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(CSSpace.m)
         .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardOutline()
         .accessibilityElement(children: .combine)
     }
 }
