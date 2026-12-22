@@ -132,14 +132,14 @@ struct StoryViewer: View {
 
     /// Left third = back, the rest = forward. Touch and hold pauses.
     private var tapZones: some View {
-        HStack(spacing: 0) {
-            Color.clear.contentShape(Rectangle())
-                .onTapGesture { previous() }
-                .frame(maxWidth: .infinity)
-            Color.clear.contentShape(Rectangle())
-                .onTapGesture { next() }
-                .frame(maxWidth: .infinity)
-                .layoutPriority(1)
+        GeometryReader { geo in
+            HStack(spacing: 0) {
+                Color.clear.contentShape(Rectangle())
+                    .frame(width: geo.size.width / 3)      // a fixed width, or the other side takes all the room
+                    .onTapGesture { previous() }
+                Color.clear.contentShape(Rectangle())
+                    .onTapGesture { next() }
+            }
         }
         .onLongPressGesture(minimumDuration: 0.25, maximumDistance: 40, perform: {}, onPressingChanged: { holding = $0 })
         .ignoresSafeArea()

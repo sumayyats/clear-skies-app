@@ -43,6 +43,7 @@ struct LetterView: View {
         .task { await makeSharePicture() }
         .sensoryFeedback(.impact(weight: .light), trigger: stage)
         .accessibilityAction(.escape) { goBack() }
+        .pageFollowsTheme()
     }
 
     private func go(_ next: Stage) {

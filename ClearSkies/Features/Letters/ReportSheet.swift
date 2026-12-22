@@ -26,6 +26,7 @@ struct ReportSheet: View {
         .presentationCornerRadius(32)
         .presentationBackground(Color.csSurface)
         .sensoryFeedback(.success, trigger: sent)
+        .pageFollowsTheme()
     }
 
     private var question: some View {
