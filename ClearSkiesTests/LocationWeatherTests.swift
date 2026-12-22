@@ -71,7 +71,7 @@ struct LocalWeatherModelTests {
     private let rainy = CityWeather(temperatureC: 30, sky: .rain)
 
     private func makeModel(_ defaults: UserDefaults) -> LocalWeatherModel {
-        LocalWeatherModel(home: HomeCityStore(defaults: defaults), weather: FakeWeather(), refreshesLocation: false)
+        LocalWeatherModel(home: HomeCityStore(defaults: defaults), weather: FakeWeather())
     }
 
     @Test func startsIdleUntilTheUserTaps() {

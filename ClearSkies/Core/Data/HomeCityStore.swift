@@ -6,7 +6,7 @@ import Observation
 //
 // It can be set two ways:
 //  - picked by hand in Settings > Home city (then it stays put, even if you travel), or
-//  - found with "Use my location" (then the app may quietly refresh it on launch if you move to another city).
+//  - found with "Use my location" (one lookup per tap).
 
 @Observable
 final class HomeCityStore {

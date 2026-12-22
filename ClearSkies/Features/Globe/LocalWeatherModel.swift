@@ -5,8 +5,7 @@ import Observation
 //  - First time: shows "Use my location". Nothing is asked until you tap it (or pick a city in Settings).
 //  - After you tap: finds your nearest city, saves it as your home city (HomeCityStore), shows its weather.
 //  - Picked a city by hand in Settings: shows that city and never replaces it with your location.
-//  - Later launches: shows the home city straight away; if it came from location and you already allowed
-//    location, it also quietly refreshes the city (no new question).
+//  - Later launches: shows the home city straight away. It never checks your location again by itself.
 
 @Observable
 final class LocalWeatherModel {
@@ -27,23 +26,19 @@ final class LocalWeatherModel {
     let home: HomeCityStore
     private let search = CitySearch.loadBundled()
     private let weather: WeatherProviding
-    private let refreshesLocation: Bool    // false in tests, so they don't depend on this phone's permission
 
-    init(home: HomeCityStore, weather: WeatherProviding = OpenMeteoWeather(), refreshesLocation: Bool = true) {
+    init(home: HomeCityStore, weather: WeatherProviding = OpenMeteoWeather()) {
         self.home = home
         self.weather = weather
-        self.refreshesLocation = refreshesLocation
         if let saved = home.city { state = .ready(saved, nil) }
     }
 
     /// Called when the globe appears.
     func start() async {
         if case .ready(let city, _) = state { await loadWeather(for: city) }
-        // A city picked by hand stays put: no quiet location refresh.
-        if refreshesLocation && !home.isPickedByHand && CityLocator.isAlreadyAllowed { await detect() }
     }
 
-    /// Called when the person taps the pill or "Use my location" in Settings (or silently on launch if already allowed).
+    /// Called when the person taps the pill or "Use my location" in Settings (never by itself).
     func detect() async {
         if case .ready = state {} else { state = .locating }
         do {
