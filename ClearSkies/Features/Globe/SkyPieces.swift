@@ -21,6 +21,7 @@ struct SampleBadge: View {
     var body: some View {
         Text("Sample")
             .font(.system(.caption2, design: .rounded, weight: .heavy))
+            .fixedSize()              // one word, never broken in two
             .foregroundStyle(Color.csOnSecondaryFill)
             .padding(.horizontal, 8)
             .frame(minHeight: 20)
@@ -34,9 +35,13 @@ struct SkyRow: View {
     var showsFlag = false
 
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: CSSpace.s) {
+        // With very large text the Sample tag goes under the words instead of beside them.
+        let isHuge = textSize.isAccessibilitySize
+        let details = isHuge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        return HStack(spacing: CSSpace.s) {
             SkyThumb(sky: sky, url: env.skies.thumbURL(for: sky), symbolSize: 36)
                 .frame(width: 62, height: 58)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -47,8 +52,8 @@ struct SkyRow: View {
                 Text(sky.city)
                     .font(.csSubtitle)
                     .foregroundStyle(Color.csInk)
-                    .lineLimit(1)
-                HStack(spacing: 6) {
+                    .lineLimit(isHuge ? 2 : 1)
+                details {
                     Text("\(sky.condition.spokenName) · \(SkyText.shortAgo(sky.createdAt))")
                         .font(.csCaption)
                         .foregroundStyle(Color.csInkMuted)

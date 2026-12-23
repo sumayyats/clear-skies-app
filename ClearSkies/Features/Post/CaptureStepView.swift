@@ -43,7 +43,10 @@ struct CaptureStepView: View {
             } else {
                 viewfinder
             }
-            if hasPhoto { keepOrRetake } else { controls }
+            ZStack { if hasPhoto { keepOrRetake } else { controls } }
+                .frame(maxWidth: .infinity)
+                // Beside the buttons, so he never covers the sentence below, however large the text is.
+                .overlay(alignment: .bottomTrailing) { if hasPhoto { orangi } }
             Text("Point at the sky. Keep faces and homes out.")
                 .font(.csCaption)
                 .foregroundStyle(Color(csHex: 0xF4D3C0))
@@ -52,7 +55,6 @@ struct CaptureStepView: View {
         .padding(.horizontal, CSSpace.xl)
         .padding(.top, CSSpace.xs)
         .padding(.bottom, CSSpace.m)
-        .overlay(alignment: .bottomTrailing) { if hasPhoto { orangi } }
         .animation(reduceMotion ? nil : .spring(duration: 0.4), value: hasPhoto)
         .task { if !hasPhoto { await camera.start() } }
         .onDisappear { camera.stop() }
@@ -82,6 +84,8 @@ struct CaptureStepView: View {
             Text("Post your sky")
                 .font(.csSubtitle)
                 .foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 52)       // stays clear of the round button
                 .accessibilityAddTraits(.isHeader)
             HStack {
                 Spacer()
@@ -208,7 +212,7 @@ struct CaptureStepView: View {
         OrangiView(pose: .hello, mood: .still, height: 270)
             .rotationEffect(.degrees(-26))
             .frame(width: 0, height: 0)            // takes no room: it only overlaps
-            .offset(x: -14, y: -104)
+            .offset(x: 10, y: -52)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .transition(.move(edge: .trailing))

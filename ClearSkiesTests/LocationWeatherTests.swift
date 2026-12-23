@@ -88,6 +88,27 @@ struct LocalWeatherModelTests {
         #expect(model.state == .ready(kuching, rainy))
     }
 
+    private final class CountingWeather: WeatherProviding {
+        var calls = 0
+        func current(lat: Double, lng: Double) async throws -> CityWeather {
+            calls += 1
+            return CityWeather(temperatureC: Double(calls), sky: .clear)
+        }
+    }
+
+    @Test func oldWeatherIsLoadedAgainButFreshWeatherIsNot() async {
+        let defaults = freshDefaults()
+        defaults.set(try? JSONEncoder().encode(kuching), forKey: "homeCity")
+        let weather = CountingWeather()
+        let model = LocalWeatherModel(home: HomeCityStore(defaults: defaults), weather: weather)
+        await model.refreshIfOld()                                   // nothing yet: loads
+        await model.refreshIfOld()                                   // just loaded: doesn't
+        #expect(weather.calls == 1)
+        await model.refreshIfOld(now: Date().addingTimeInterval(LocalWeatherModel.freshFor + 60))
+        #expect(weather.calls == 2)
+        #expect(model.state == .ready(kuching, CityWeather(temperatureC: 2, sky: .clear)))
+    }
+
     @Test func aCorruptSavedCityIsIgnored() {
         let defaults = freshDefaults()
         defaults.set(Data("junk".utf8), forKey: "homeCity")

@@ -20,7 +20,11 @@ struct LocalWeatherPill: View {
         .buttonStyle(PressableStyle())
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
-        .sensoryFeedback(.selection, trigger: model.state)
+        // A small tap in the hand for a new city or an answer, not each time the temperature is updated.
+        .sensoryFeedback(.selection, trigger: model.state) { old, new in
+            if case .ready(let before, _) = old, case .ready(let after, _) = new { return before != after }
+            return true
+        }
     }
 
     // MARK: What it shows

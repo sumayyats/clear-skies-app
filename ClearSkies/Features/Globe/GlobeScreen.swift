@@ -55,7 +55,13 @@ struct GlobeScreen: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showList)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: map == nil)
         .task { await load() }
-        .task { await env.localWeather.start() }
+        // The weather pill: checks when you open the app or come back to it, and now and then while it stays open.
+        .task(id: phase) {
+            while phase == .active && !Task.isCancelled {
+                await env.localWeather.refreshIfOld()
+                try? await Task.sleep(for: .seconds(LocalWeatherModel.freshFor))
+            }
+        }
         // Back in the app after it went wrong? Quietly try again.
         .onChange(of: phase) { _, new in if new == .active && loadProblem != nil { retry() } }
         .onAppear { if voiceOver { showList = true } }   // the list is easier with VoiceOver

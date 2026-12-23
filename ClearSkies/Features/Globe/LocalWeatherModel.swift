@@ -23,6 +23,10 @@ final class LocalWeatherModel {
     /// The Home city screen shows this as a kind sentence. Nil when the last try worked.
     private(set) var lastProblem: CityLocator.Failure?
 
+    /// After this many seconds the weather counts as old (10 minutes).
+    static let freshFor: TimeInterval = 600
+    @ObservationIgnored private var loadedAt: Date?
+
     let home: HomeCityStore
     private let weather: WeatherProviding
 
@@ -32,9 +36,16 @@ final class LocalWeatherModel {
         if let saved = home.city { state = .ready(saved, nil) }
     }
 
-    /// Called when the globe appears.
+    /// Loads the weather in your city now.
     func start() async {
         if case .ready(let city, _) = state { await loadWeather(for: city) }
+    }
+
+    /// Loads it only when there is none yet or it is old, so coming back to the app often costs nothing.
+    func refreshIfOld(now: Date = Date()) async {
+        if case .ready(_, .some) = state, let loadedAt,
+           (0..<Self.freshFor).contains(now.timeIntervalSince(loadedAt)) { return }
+        await start()
     }
 
     /// Called when the person taps the pill or "Use my location" in Settings (never by itself).
@@ -91,6 +102,9 @@ final class LocalWeatherModel {
     private func loadWeather(for city: City) async {
         guard let result = try? await weather.current(lat: city.lat, lng: city.lng) else { return }
         // Only apply it if the person is still looking at this same city.
-        if case .ready(let current, _) = state, current == city { state = .ready(city, result) }
+        if case .ready(let current, _) = state, current == city {
+            state = .ready(city, result)
+            loadedAt = Date()
+        }
     }
 }
