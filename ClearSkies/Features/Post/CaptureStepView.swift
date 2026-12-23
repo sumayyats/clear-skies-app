@@ -212,7 +212,7 @@ struct CaptureStepView: View {
         OrangiView(pose: .hello, mood: .still, height: 270)
             .rotationEffect(.degrees(-26))
             .frame(width: 0, height: 0)            // takes no room: it only overlaps
-            .offset(x: 10, y: -52)
+            .offset(x: 10, y: -57)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .transition(.move(edge: .trailing))

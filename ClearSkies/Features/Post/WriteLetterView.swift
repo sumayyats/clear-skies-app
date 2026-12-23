@@ -116,7 +116,7 @@ struct WriteLetterView: View {
             if model.isSubmitting {
                 ProgressView().tint(Color.csPrimaryForeground)
             } else {
-                Text("Seal and send")
+                Text("Seal and send").lineLimit(1).minimumScaleFactor(0.6)      // one line, to leave room for the paper
             }
         }
         .buttonStyle(CSButtonStyle(kind: .primary, fullWidth: true))

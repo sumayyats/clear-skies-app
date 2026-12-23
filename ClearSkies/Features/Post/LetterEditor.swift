@@ -65,7 +65,11 @@ final class RuledTextView: UITextView {
     private let rules = CAShapeLayer()
 
     /// The distance between two lines: 40 pt, more when the person uses larger text.
-    static var pitch: CGFloat { UIFontMetrics(forTextStyle: .body).scaledValue(for: 40) }
+    /// With very large text the lines sit closer together (27 instead of 40, before growing), so more of them fit.
+    static var pitch: CGFloat {
+        let isHuge = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
+        return UIFontMetrics(forTextStyle: .body).scaledValue(for: isHuge ? 27 : 40)
+    }
 
     static var style: [NSAttributedString.Key: Any] {
         let plain = UIFont(name: LetterFont.name, size: 17) ?? .systemFont(ofSize: 17)
