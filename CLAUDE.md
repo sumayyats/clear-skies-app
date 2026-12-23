@@ -32,7 +32,7 @@ Concept: a weather diary for anyone, anywhere. You photograph your sky like a po
 
 - Icons: Figma page "Icon library" (node `155:17`). Painted icons are used as-is, never redrawn or recoloured.
 - Button labels: 17pt SF Pro Rounded Semibold.
-- Letters use a typewriter face (Special Elite in Figma). Everything else is SF Pro Rounded.
+- Letters use a typewriter face (Special Elite in Figma): the envelope, the letter, the polaroid caption and everything on the back of the photo. Everything else is SF Pro Rounded.
 - Paper is texture only (envelope, letter, stamp, wax seal). No added illustrations.
 
 ## Stack

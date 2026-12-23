@@ -2,7 +2,8 @@ import SwiftUI
 import CoreText
 
 // The typewriter face for letters: Special Elite by Astigmatic (Apache License 2.0, so it may ship
-// in the app; the licence text is in Resources/Fonts). Everything that is not a letter stays SF Pro Rounded.
+// in the app; the licence text is in Resources/Fonts). It is only for what is written on the
+// letter's paper: the envelope, the letter, the polaroid and its back. Everything else is SF Pro Rounded.
 //
 // It has the accents used by most languages written in Latin letters. For anything it can't draw
 // (Vietnamese accents, Arabic, Chinese, Cyrillic...) iOS quietly uses its own font for those characters.
@@ -27,4 +28,7 @@ extension Font {
     static let csLetter = Font.custom(LetterFont.name, size: 17, relativeTo: .body)
     /// Small typewriter text, for example the caption on a polaroid.
     static let csLetterSmall = Font.custom(LetterFont.name, size: 15, relativeTo: .subheadline)
+    /// The back of the photo: the place name, and the small labels.
+    static let csLetterTitle = Font.custom(LetterFont.name, size: 30, relativeTo: .title)
+    static let csLetterCaption = Font.custom(LetterFont.name, size: 13, relativeTo: .footnote)
 }
