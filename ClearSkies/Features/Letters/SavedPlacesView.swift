@@ -36,9 +36,8 @@ struct SavedPlacesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background { SceneBackground() }
+        .roundedTitle(Text("Saved places"))
         .followsTheme()
-        .navigationTitle("Saved places")
-        .navigationBarTitleDisplayMode(.inline)
         .task { skies = (try? await env.skies.listApproved()) ?? [] }
         .sheet(item: $removing) { city in
             RemovePlaceSheet(city: city) { env.saved.toggle(city) }
@@ -97,9 +96,8 @@ private struct CityLettersView: View {
     var body: some View {
         ScrollView { LetterRows(cities: [city]).padding(CSSpace.m) }
             .background { SceneBackground() }
+            .roundedTitle(Text(verbatim: city.name))
             .followsTheme()
-            .navigationTitle(city.name)
-            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -173,9 +171,8 @@ struct AddPlaceView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background { SceneBackground() }
+        .roundedTitle(Text("Add a place"))
         .followsTheme()
-        .navigationTitle("Add a place")
-        .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: env.saved.cities.count)
         .onAppear { focused = true }
     }

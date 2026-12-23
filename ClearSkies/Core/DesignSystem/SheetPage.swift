@@ -51,9 +51,26 @@ struct CardPage<Content: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background { SceneBackground() }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .roundedTitle(Text(title))
         .toolbar(.visible, for: .navigationBar)
         .followsTheme()
+    }
+}
+
+extension View {
+    /// The small title at the top of a page, in SF Pro Rounded like the rest of the app.
+    /// iOS writes its own titles in plain SF Pro, so we put our own words in the same place.
+    func roundedTitle(_ title: Text) -> some View {
+        self
+            .navigationTitle(title)                 // iOS still needs it, for the back button's menu
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    title.font(.csSubtitle)          // 20 semibold in Figma
+                        .foregroundStyle(Color.csInk)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
     }
 }

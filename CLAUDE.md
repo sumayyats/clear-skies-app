@@ -78,7 +78,7 @@ To see the offline messages with sample data, start the app with the argument `-
 ## Design system in the current code (from Figma "Clear Sky Project", file key Hlcs7bfqxONwuCEKjefy4y)
 - Brand system page `4:54`, Orangi page `0:1`, Orangi poses `22:511`, country flags `12:331`.
 - Colours live in `Assets.xcassets` as colour sets named after Figma variables (`SemanticPrimary`, `PaletteSky400`...). Use `.csPrimary`, `.csInk`, `CSPalette.sky400`. **Dark values are proposals** (Figma has light only). Red sky `#C0392B` is a proposal.
-- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. The only other face is the typewriter one for letters: `.csLetter` (Special Elite, Apache 2.0, registered at launch by `LetterFont`).
+- Type: SF Pro Rounded via text styles (`.csHeadline`, `.csBody`...) so Dynamic Type works. The only other face is the typewriter one for letters: `.csLetter` (Special Elite, Apache 2.0, registered at launch by `LetterFont`). Page titles use `.roundedTitle(...)`, because iOS draws `.navigationTitle` in plain SF Pro.
 - Shapes: pill for anything you tap, 28 for cards, 16 for inputs.
 - Buttons: `CSButtonStyle` (primary, secondary, outline, text, leaf, ember), `CSFloatingButtonStyle` (solid orange, soft shadow, **no gradients**), `CSGlassButtonStyle`, `CSIconButtonStyle`.
 - Surfaces: `csGlass` (native Liquid Glass on iOS 26+, material before) and `csFrozen` (icy look). Use sparingly.
