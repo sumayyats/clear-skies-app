@@ -1,92 +1,70 @@
 import SwiftUI
 
-// Settings opens as a sheet from the small gear button on the Globe screen.
-// Learn and Haze Frame arrive in later steps (shown here as "coming soon"); Themes, Home city and About are ready.
+// Settings (Figma 11). It opens as a sheet from the gear button on Home.
+// Learn and Haze Frame are hidden until they are ready.
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.globeTheme) private var theme
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    row("Learn", icon: "IconLearn", detail: "Coming soon")
-                    row("Haze Frame", icon: "IconHazeFrame", detail: "Coming soon")
-                    NavigationLink {
-                        ThemesView()
-                    } label: {
-                        Label { Text("Themes") } icon: { artwork("IconThemes") }
-                    }
-                    NavigationLink {
-                        HomeCityView()
-                    } label: {
-                        HStack {
-                            Label { Text("Home city") } icon: { artwork("IconHome") }
-                            Spacer()
-                            // Your city's name, or "Not set".
-                            Text(env.homeCity.city?.name ?? String(localized: "Not set"))
-                                .font(.csCaption)
-                                .foregroundStyle(Color.csInkMuted)
-                        }
-                    }
+            SheetPage(title: "Settings", onClose: { dismiss() }) {
+                VStack(spacing: CSSpace.s) {
+                    link("IconThemes", "Themes", themeName) { ThemesView() }
+                    link("IconHome", "Home city", homeName) { HomeCityView() }
+                    link("IconHome", "Saved places", nil) { SavedPlacesView() }
+                    link("IconLearn", "Community rules", nil) { CommunityRulesView() }
+                    link("IconAlert", "Report or block", nil) { ReportOrBlockView() }
+                    link("IconTree", "About", nil) { AboutView() }
                 }
-
-                Section {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
-                        Label("About Clear Skies", systemImage: "info.circle.fill")
-                    }
-                }
-
+                Text("Clear Skies is not an official alert or forecasting service.")
+                    .font(.csCaption)
+                    .foregroundStyle(Color.csInkMuted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                 #if DEBUG
-                Section("Developer") {
-                    LabeledContent("Data", value: env.isMockMode ? "Mock (no Config.plist)" : "Supabase")
-                    NavigationLink {
-                        DesignSystemPreview()
-                    } label: {
-                        Label("Design system preview", systemImage: "paintbrush.fill")
-                    }
-                }
+                developer
                 #endif
             }
-            .font(.csBody)
-            .tint(Color.csPrimary)
-            .scrollContentBackground(.hidden)
-            .background(Color.csBackground)
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Close")
-                }
-            }
         }
+        .tint(Color.csPrimary)
         .presentationDetents([.large])
+        // An open sheet doesn't follow the app when you pick a theme, so it is told here too.
+        .preferredColorScheme(env.themes.isAutomatic ? nil : (theme.isDark ? .dark : .light))
     }
 
-    /// One of Mayya's painted icons (in Assets.xcassets), shown at a fixed size.
-    private func artwork(_ name: String) -> some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 32, height: 32)
-            .accessibilityHidden(true)
+    private func link<Page: View>(_ icon: String, _ title: LocalizedStringKey, _ detail: Text?,
+                                  @ViewBuilder page: @escaping () -> Page) -> some View {
+        NavigationLink(destination: page) {
+            CardRow(picture: .icon(icon), title: Text(title), detail: detail, minHeight: 76)      // all the same height, with or without a small line
+        }
+        .buttonStyle(PressableStyle())
     }
 
-    private func row(_ title: LocalizedStringKey, icon: String, detail: LocalizedStringKey) -> some View {
-        HStack {
-            Label { Text(title) } icon: { artwork(icon) }
-            Spacer()
-            Text(detail)
+    private var themeName: Text {
+        env.themes.choice.map { Text($0.title) } ?? Text("Match my phone")
+    }
+
+    private var homeName: Text {
+        env.homeCity.city.map { Text(verbatim: $0.name) } ?? Text("Not set")
+    }
+
+    #if DEBUG
+    /// Only in builds from Xcode. People who download the app never see it.
+    private var developer: some View {
+        VStack(alignment: .leading, spacing: CSSpace.s) {
+            Text(verbatim: "Developer: \(env.isMockMode ? "sample data (no Config.plist)" : "Supabase")")
                 .font(.csCaption)
                 .foregroundStyle(Color.csInkMuted)
+            NavigationLink { DesignSystemPreview().toolbar(.visible, for: .navigationBar) } label: {
+                CardRow(title: Text(verbatim: "Design system preview"))
+            }
+            .buttonStyle(PressableStyle())
         }
-        .foregroundStyle(Color.csInk)
-        .accessibilityElement(children: .combine)
     }
+    #endif
 }
 
 #Preview {

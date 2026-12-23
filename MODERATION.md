@@ -11,7 +11,7 @@ Anything marked **TODO** needs a decision or a real value from you.
 4. **Block on every post.** "Block this person" hides all of that person's skies on this phone. The blocked ids are stored only on the device.
 5. **Limits.** The database allows 3 new skies and 20 reports per person per 24 hours.
 6. **Privacy by design.** Only the city is stored. Photos are resized and re-saved on the phone, which removes location and other metadata. No names, no accounts.
-7. **Contact.** The support email is in Settings → About (`AppConfig.supportEmail`).
+7. **Contact.** The support email is in Settings → Contact us (`AppConfig.supportEmail`, still to be filled in).
 
 ## Your routine (in the Supabase dashboard)
 **Check new posts** (aim for at least once a day, more often during haze season). In *Table Editor → skies*, filter `status = pending`, open the photo (storage bucket `sky-photos`), then set `status`:

@@ -49,12 +49,6 @@ enum CityLocator {
         }
     }
 
-    /// True when the person already said yes earlier, so detecting needs no new question.
-    static var isAlreadyAllowed: Bool {
-        let status = CLLocationManager().authorizationStatus
-        return status == .authorizedWhenInUse || status == .authorizedAlways
-    }
-
     /// A kind sentence for each failure, for the Post screen.
     static func message(for error: Error) -> String {
         switch error as? Failure {

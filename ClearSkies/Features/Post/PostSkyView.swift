@@ -1,14 +1,15 @@
 import SwiftUI
 
-// Post your sky, full screen, in three short steps:
-//   1. Capture: camera (or library) + swipe how the sky looks
-//   2. City: where you are (city level only)
-//   3. A little more (optional): note, tags, AQI, then send with the paper plane
-// Then Orangi says thank you.
+// Post your sky, full screen (Figma 06 to 09):
+//   1. Photo: camera, or one from your library
+//   2. How's your sky? Ten choices
+//   3. Your letter, with your city on top (tap it to change it), then "Seal and send"
+//   4. Sent for review
 
 struct PostSkyView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.globeTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var model = PostSkyModel()
@@ -18,23 +19,20 @@ struct PostSkyView: View {
         ZStack {
             SceneBackground()
 
-            Group {
-                switch model.step {
-                case .capture:
-                    CaptureStepView(model: model) { dismiss() }
-                case .city:
-                    stepPage { CityStepView(model: model) }
-                case .details:
-                    stepPage { DetailsStepView(model: model) }
-                case .thanks:
-                    ThankYouView(haze: model.haze ?? .clear) { dismiss() }
-                }
+            switch model.step {
+            case .photo: CaptureStepView(model: model) { dismiss() }.transition(sideways)
+            case .condition: ConditionStepView(model: model).transition(sideways)
+            case .letter: WriteLetterView(model: model, onSend: send).transition(sideways)
+            // Fades in, so the only thing that moves is Orangi popping up.
+            case .sent: SentView(condition: model.condition ?? .clear) { dismiss() }.transition(.opacity)
             }
-            .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .move(edge: .trailing).combined(with: .opacity),
-                removal: .move(edge: .leading).combined(with: .opacity)))
         }
+        .followsTheme()
+        // The camera screen is dark in every theme, so the clock and battery at the top turn white there.
+        .preferredColorScheme(model.step == .photo || theme.isDark ? .dark : .light)
         .animation(reduceMotion ? nil : .spring(duration: 0.35), value: model.step)
+        .onAppear { if model.city == nil { model.city = env.homeCity.city } }
+        .task(id: model.city) { await model.loadWeather() }
         .sensoryFeedback(.success, trigger: sentCount)
         .alert("Something went wrong", isPresented: Binding(
             get: { model.errorMessage != nil },
@@ -46,104 +44,17 @@ struct PostSkyView: View {
         }
     }
 
-    // MARK: Steps 2 and 3 share this top bar
-
-    private func stepPage<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 0) {
-            header
-            content()
-        }
-        // Next / Send float at the bottom so your thumb can reach them. They ride up with the keyboard.
-        .overlay(alignment: .bottom) {
-            primaryButton
-                .padding(.horizontal, CSSpace.m)
-                .padding(.bottom, CSSpace.m)
-        }
+    /// The next step comes in from the right. With Reduce Motion it fades.
+    private var sideways: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: .trailing).combined(with: .opacity),
+            removal: .move(edge: .leading).combined(with: .opacity))
     }
 
-    private var header: some View {
-        ZStack {
-            Text("Step \(model.stepNumber) of \(PostSkyModel.stepCount)")
-                .font(.csCaption)
-                .foregroundStyle(Color.csInkMuted)
-
-            HStack(spacing: CSSpace.xs) {
-                Button { model.back() } label: { Image(systemName: "chevron.left") }
-                    .buttonStyle(CSGlassButtonStyle())
-                    .accessibilityLabel("Back")
-                Spacer()
-            }
+    private func send() {
+        Task {
+            if await model.submit(using: env.skies) { sentCount += 1 }
         }
-        .frame(minHeight: 52)
-        .padding(.horizontal, CSSpace.m)
-        .padding(.top, CSSpace.m)
-        .padding(.bottom, CSSpace.xs)
-    }
-
-    @ViewBuilder
-    private var primaryButton: some View {
-        if model.step == .details {
-            Button {
-                Task {
-                    if await model.submit(using: env.skies) { sentCount += 1 }
-                }
-            } label: {
-                if model.isSubmitting {
-                    ProgressView().tint(Color.csPrimaryForeground)
-                } else {
-                    Image(systemName: "paperplane.fill")
-                }
-            }
-            .buttonStyle(SendButtonStyle())
-            .disabled(!model.canGoNext)
-            .accessibilityLabel("Send")
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        } else {
-            Button("Next") { model.next() }
-                .buttonStyle(CSFloatingButtonStyle())
-                .disabled(!model.canGoNext)
-                .frame(maxWidth: .infinity)
-        }
-    }
-}
-
-/// Round orange send button with a paper plane.
-struct SendButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 24, weight: .bold))
-            .foregroundStyle(isEnabled ? Color.csPrimaryForeground : Color.csDisabledText)
-            .frame(width: 64, height: 64)
-            .background(isEnabled ? (configuration.isPressed ? Color.csPrimaryPressed : Color.csPrimary) : Color.csDisabledBackground,
-                        in: Circle())
-            .shadow(color: CSPalette.orangi500.opacity(isEnabled ? 0.35 : 0), radius: 10, y: 4)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
-            .animation(.spring(duration: 0.2), value: configuration.isPressed)
-    }
-}
-
-/// Big friendly step title + optional line under it.
-struct StepTitle: View {
-    let title: LocalizedStringKey
-    var subtitle: LocalizedStringKey? = nil
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(title)
-                .font(.csTitle)
-                .foregroundStyle(Color.csInk)
-                .accessibilityAddTraits(.isHeader)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.csBody)
-                    .foregroundStyle(Color.csInkMuted)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
     }
 }
 

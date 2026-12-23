@@ -7,6 +7,10 @@ import SwiftUI
 struct ClearSkiesApp: App {
     @State private var environment = AppEnvironment.make()
 
+    init() {
+        LetterFont.register()      // the typewriter font used in letters
+    }
+
     var body: some Scene {
         WindowGroup {
             ThemedRoot().environment(environment)

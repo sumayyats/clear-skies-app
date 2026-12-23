@@ -1,28 +1,34 @@
 import SwiftUI
 
-// HOME SCREEN: the globe of posted skies on a soft background, with almost no other UI.
-//  - Top: tiny title and settings (glass). Bottom bar: search and the filter. Corner: zoom buttons and the list/globe toggle.
-//  - Under it: a pill with the weather in YOUR home city (tap "Use my location" once, or pick one in Settings).
-//  - Bottom: the floating "Post your sky" button.
-// Tap a pin or bubble to watch its skies as stories. The list view shows the same skies as cards.
+// HOME (Figma "01 Home"): the globe of posted skies.
+//  - Top: the title, settings, and a pill with the weather in your city.
+//  - Corner: zoom and list. Bottom (HomeBottomBar): Post your sky, search and filter.
+//  - Zoom in far enough, or open a place, and the globe becomes Apple Maps. Zoom far out and it's back.
+//  - Tapping a photo bubble opens the place sheet; tapping a photo there plays the skies as stories.
 
 struct GlobeScreen: View {
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.globeTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var allSkies: [Sky] = []
+    @State private var hasLoaded = false       // so "No skies here yet" doesn't flash while they are on their way
+    @State private var loadProblem: LocalizedStringKey?      // the skies couldn't be loaded
     @State private var filter = GlobeFilter()
     @State private var showList = false
-    @State private var selected: Sky?          // list view: a sky opened as a sheet
-    @State private var preview: StoryReel?     // map: the preview page shown first
-    @State private var focus: GlobeFocus?      // fly the globe to a searched city
+    @State private var place: Place?           // the place sheet
+    @State private var map: MapFocus?          // set = Apple Maps is showing instead of the globe
+    @State private var globeFocus: GlobeFocus? // where the globe should look when it comes back
+    @State private var listStory: StoryReel?   // stories opened from the list
     @State private var showSearch = false
-    @State private var story: StoryReel?       // ...then the skies full screen as stories
     @State private var showPost = false
     @State private var showTerms = false
     @State private var showSettings = false
 
-    private var skies: [Sky] { filter.apply(to: allSkies) }
+    private var skies: [Sky] { filter.apply(to: allSkies).sorted { $0.createdAt > $1.createdAt } }
 
     /// Countries that have at least one sky, for the filter menu.
     private var countries: [String] {
@@ -32,64 +38,43 @@ struct GlobeScreen: View {
     var body: some View {
         ZStack {
             SceneBackground()
-            decorations
-
+            // Home stays in place under the list, so the globe is exactly as you left it.
+            home.allowsHitTesting(!showList)
             if showList {
-                SkyListView(skies: skies) { selected = $0 }
-                    .transition(.opacity)
-            } else {
-                GlobeView(skies: skies, onOpen: { preview = $0 }, focus: $focus, extra: AnyView(listToggle))
-                    .padding(.top, 104)      // below the top bar and weather pill
-                    .padding(.bottom, 150)   // above the Post button and the dock
-                    .transition(.opacity)
+                ZStack {
+                    SceneBackground()
+                    SkyListView(skies: skies, problem: loadProblem, onRetry: retry, onSelect: { listStory = StoryReel(skies: skies, start: $0) },
+                                onClose: { showList = false })
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)       // VoiceOver stays in the list, not in Home under it
+                .transition(.opacity)
             }
-
-            // In list view the globe (and its zoom buttons) are hidden, so the toggle sits in the same corner.
-            if showList {
-                listToggle
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(.trailing, CSSpace.m)
-                    .padding(.bottom, 150 + CSSpace.xs)
-            }
-
-            if skies.isEmpty {
-                emptyState
-            }
+            if skies.isEmpty && map == nil && hasLoaded && loadProblem == nil { emptyState }
         }
-        .overlay(alignment: .top) {
-            VStack(spacing: CSSpace.s) {
-                topBar
-                LocalWeatherPill(model: env.localWeather,
-                                 onFocus: { focus = GlobeFocus(lat: $0.lat, lng: $0.lng); showList = false },
-                                 onSearch: { showSearch = true })
-            }
-        }
-        .overlay(alignment: .bottom) { bottomBar }
-        .animation(.easeInOut(duration: 0.25), value: showList)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showList)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: map == nil)
         .task { await load() }
-        .task { await env.localWeather.start() }
-        .onAppear { if voiceOver { showList = true } }   // the list is easier with VoiceOver
-        .sheet(item: $selected) { sky in
-            SkyDetailSheet(sky: sky) { Task { await load() } }
-        }
-        .sheet(item: $preview) { reel in
-            AreaPreviewSheet(reel: reel, onSearchPick: { city in
-                preview = nil
-                Task { try? await Task.sleep(for: .seconds(0.3)); focus = GlobeFocus(lat: city.lat, lng: city.lng) }
-            }) {
-                // Close the preview first, then open the stories once it has slid away.
-                preview = nil
-                Task { try? await Task.sleep(for: .seconds(0.4)); story = reel }
+        // The weather pill: checks when you open the app or come back to it, and now and then while it stays open.
+        .task(id: phase) {
+            while phase == .active && !Task.isCancelled {
+                await env.localWeather.refreshIfOld()
+                try? await Task.sleep(for: .seconds(LocalWeatherModel.freshFor))
             }
+        }
+        // Back in the app after it went wrong? Quietly try again.
+        .onChange(of: phase) { _, new in if new == .active && loadProblem != nil { retry() } }
+        .onAppear { if voiceOver { showList = true } }   // the list is easier with VoiceOver
+        .sheet(item: $place) { place in
+            PlaceSheet(place: place, loadProblem: loadProblem) { Task { await load() } }
         }
         .sheet(isPresented: $showSearch) {
             PlaceSearchSheet { city in
                 showSearch = false
-                showList = false
-                Task { try? await Task.sleep(for: .seconds(0.3)); focus = GlobeFocus(lat: city.lat, lng: city.lng) }
+                after(0.4) { open(Place(city: city, among: skies)) }
             }
         }
-        .fullScreenCover(item: $story) { reel in
+        .fullScreenCover(item: $listStory) { reel in
             StoryViewer(reel: reel) { Task { await load() } }
         }
         .fullScreenCover(isPresented: $showPost, onDismiss: { Task { await load() } }) {
@@ -99,74 +84,101 @@ struct GlobeScreen: View {
             TermsSheet {
                 env.terms.accept()
                 showTerms = false
-                // Wait for the sheet to slide away before opening the camera.
-                Task { try? await Task.sleep(for: .seconds(0.4)); showPost = true }
+                after(0.4) { showPost = true }     // wait for the sheet to slide away
             } onCancel: {
                 showTerms = false
             }
         }
-        .sheet(isPresented: $showSettings) {
+        // Loads again on closing: someone may have been unblocked in Settings.
+        .sheet(isPresented: $showSettings, onDismiss: { Task { await load() } }) {
             SettingsView()
         }
-        .sensoryFeedback(.selection, trigger: selected?.id)
+        .sensoryFeedback(.selection, trigger: place?.id)
+        .sensoryFeedback(.impact(weight: .light), trigger: showPost)
     }
 
     // MARK: Pieces
 
-    private var topBar: some View {
+    private var home: some View {
         ZStack {
-            Text("Clear Skies")
-                .font(.system(.footnote, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.csInkMuted)
-                .accessibilityAddTraits(.isHeader)
+            // The globe stays underneath the map and rests there (see `isActive` in GlobeView).
+            ZStack {
+                sparkles
+                GlobeView(skies: skies, onOpen: openGroup,
+                          onCloser: { lat, lng in map = MapFocus(lat: lat, lng: lng, span: 12) },
+                          onList: { showList = true },
+                          isActive: map == nil && !showList, lookAt: globeFocus)
+                    .padding(.bottom, 129)       // puts the globe's middle where Figma has it
+            }
+            .allowsHitTesting(map == nil)
+            // Must be the only accessibilityHidden around the globe: an outer "false" cancels an inner "true".
+            .accessibilityHidden(map != nil || showList)
 
-            HStack(spacing: CSSpace.xs) {
-                Spacer()
-                Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                    .buttonStyle(CSGlassButtonStyle())
+            if let map {
+                PlaceMapView(skies: skies, focus: map, onOpen: openGroup,
+                             onLeave: { lat, lng in
+                                 globeFocus = GlobeFocus(lat: lat, lng: lng)
+                                 self.map = nil
+                             },
+                             onList: { showList = true })
+                    .transition(.opacity)
+            }
+        }
+        .overlay(alignment: .top) { topBar }
+        .overlay(alignment: .bottom) {
+            HomeBottomBar(filter: $filter, countries: countries,
+                          onPost: { closingPlace { startPost() } },
+                          onSearch: { closingPlace { showSearch = true } })
+        }
+    }
+
+    private var topBar: some View {
+        VStack(spacing: CSSpace.xxs) {
+            ZStack {
+                Text("ClearSkies")
+                    .font(.system(.footnote, design: .rounded, weight: .bold))
+                    // The map has its own light and dark looks, so use the normal text colour there.
+                    .foregroundStyle(map == nil ? theme.titleColor : Color.csInkMuted)
+                    .accessibilityAddTraits(.isHeader)
+                    // On the map the title sits on roads and place names, so it gets its own white pill.
+                    .padding(.horizontal, CSSpace.s)
+                    .padding(.vertical, 6)
+                    .background { if map != nil { Color.clear.homeSurface(in: Capsule()) } }
+                    .environment(\.colorScheme, map == nil ? scheme : .light)
+                HStack {
+                    Spacer()
+                    Button { closingPlace { showSettings = true } } label: {
+                        CSIcon(.settings, size: 22)
+                            .foregroundStyle(Color.csInk)
+                            .frame(width: 44, height: 44)
+                            .homeSurface(in: Circle())
+                    }
+                    .buttonStyle(PressableStyle())
                     .accessibilityLabel("Settings and about")
+                    .environment(\.colorScheme, .light)
+                }
+            }
+            LocalWeatherPill(model: env.localWeather,
+                             onOpen: { open(Place(city: $0, among: skies)) },
+                             onSearch: { showSearch = true })
+                .environment(\.colorScheme, .light)
+            if let loadProblem {
+                LoadProblemPill(text: loadProblem, onRetry: retry)
             }
         }
         .padding(.horizontal, CSSpace.m)
-        .padding(.top, CSSpace.xs)
+        // Bigger text than this would cover the globe. The list has no limit.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// The filter, as a white round button next to the search field.
-    private var filterMenu: some View {
-        Menu {
-            Picker("Time", selection: $filter.window) {
-                ForEach(GlobeFilter.Window.allCases) { Text($0.title).tag($0) }
-            }
-            Picker("Country", selection: $filter.country) {
-                Text("All countries").tag(String?.none)
-                ForEach(countries, id: \.self) { code in
-                    Text(CountryFlag.name(for: code)).tag(Optional(code))
-                }
-            }
-            if !filter.isDefault {
-                Button("Reset filters") { filter = GlobeFilter() }
-            }
-        } label: {
-            Image(systemName: filter.isDefault ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(filter.isDefault ? Color.csInk : Color.csPrimary)
-                .frame(width: 44, height: 44)
-                .background(Color.csBackground, in: Circle())
-                .overlay(Circle().strokeBorder(Color.csRim, lineWidth: 1.5))
+    /// The two gold sparkles beside the globe. Decoration only.
+    private var sparkles: some View {
+        ZStack {
+            CSIcon(.sparkle, size: 18).offset(x: 164, y: -222)
+            CSIcon(.sparkle, size: 18).offset(x: -156, y: 128)
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .accessibilityLabel("Filter skies")
-        .accessibilityValue(filter.window.title)
-    }
-
-    /// Switches between the globe and the list. Sits under the zoom buttons.
-    private var listToggle: some View {
-        Button { showList.toggle() } label: {
-            Image(systemName: showList ? "globe.asia.australia" : "list.bullet")
-        }
-        .buttonStyle(CSGlassButtonStyle())
-        .accessibilityLabel(showList ? "Show globe" : "Show list")
+        .foregroundStyle(Color(csHex: 0xF2B33D))
+        .allowsHitTesting(false)
     }
 
     private var emptyState: some View {
@@ -181,86 +193,61 @@ struct GlobeScreen: View {
         }
         .padding(.horizontal, CSSpace.l)
         .padding(.vertical, CSSpace.s)
-        .csFrozen(in: RoundedRectangle(cornerRadius: CSRadius.card, style: .continuous))
-        .offset(y: 170)
+        .homeSurface(in: RoundedRectangle(cornerRadius: CSRadius.card, style: .continuous))
+        .environment(\.colorScheme, .light)
+        .offset(y: 100)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
     }
 
-    /// Tiny clouds and sparkles around the globe. Decoration only: they never catch touches.
-    private var decorations: some View {
-        ZStack {
-            FloatingDecor(systemImage: "cloud.fill", size: 34).offset(x: -140, y: -230)
-            FloatingDecor(systemImage: "sparkle", size: 18, color: CSPalette.sun400, delay: 0.6).offset(x: 150, y: -250)
-            FloatingDecor(systemImage: "heart.fill", size: 14, color: CSPalette.orangi400, delay: 1.1).offset(x: 155, y: 170)
-            FloatingDecor(systemImage: "cloud.fill", size: 24, delay: 1.6).offset(x: -150, y: 190)
-        }
-        .allowsHitTesting(false)
+    // MARK: Actions
+
+    /// A bubble was tapped.
+    private func openGroup(_ group: [Sky]) {
+        if let place = Place(skies: group) { open(place) }
     }
 
-    /// The Post button, with the docked bar under it (like the bar at the bottom of Apple Maps).
-    private var bottomBar: some View {
-        VStack(spacing: 10) {
-            postButton
-            dock
-        }
-        .padding(.bottom, CSSpace.xxs)
+    /// Shows the place on the map, with its sheet over it.
+    private func open(_ place: Place) {
+        map = MapFocus(lat: place.city.lat, lng: place.city.lng, aboveSheet: true)
+        showList = false
+        self.place = place
     }
 
-    /// A slim glass bar along the bottom, about the size of the one in Apple Maps: grab handle,
-    /// search field on the left, settings on the right. Tap the field or swipe the bar up to search.
-    private var dock: some View {
-        VStack(spacing: 5) {
-            Capsule()
-                .fill(Color.csInkMuted.opacity(0.45))
-                .frame(width: 36, height: 4)
-                .accessibilityHidden(true)
-            HStack(spacing: 8) {
-                Button { showSearch = true } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .semibold))
-                        Text("Search a city").foregroundStyle(Color.csInkMuted)
-                        Spacer(minLength: 0)
-                    }
-                    .font(.system(.callout, design: .rounded))
-                    .foregroundStyle(Color.csInk)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)          // 44pt: the smallest comfortable tap target
-                    .background(Color.csBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.csRim, lineWidth: 1.5))
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Search a city")
-                .accessibilityHint("Flies the globe to the city you pick")
-
-                filterMenu
-            }
-        }
-        .padding(.top, 7)
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-        .csGlass(in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-        .padding(.horizontal, 28)            // room on both sides, so the bar floats like in Apple Maps
-        .gesture(DragGesture(minimumDistance: 12).onEnded { if $0.translation.height < -20 { showSearch = true } })
+    private func startPost() {
+        // First post: ask for agreement to the community rules before opening the camera.
+        if env.terms.hasAccepted { showPost = true } else { showTerms = true }
     }
 
-    private var postButton: some View {
-        Button {
-            // First post: ask for agreement to the community rules before opening the camera.
-            if env.terms.hasAccepted { showPost = true } else { showTerms = true }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "camera.fill")
-                Text("Post your sky")
-            }
+    /// iOS shows one sheet at a time: close the place sheet first if it is open.
+    private func closingPlace(_ action: @escaping () -> Void) {
+        guard place != nil else { return action() }
+        place = nil
+        after(0.4, action)
+    }
+
+    private func after(_ seconds: Double, _ action: @escaping () -> Void) {
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            action()
         }
-        .buttonStyle(CSFloatingButtonStyle())
-        .sensoryFeedback(.impact(weight: .light), trigger: showPost)
     }
 
     private func load() async {
-        allSkies = (try? await env.skies.listApproved()) ?? []
+        do {
+            allSkies = try await env.skies.listApproved()
+            loadProblem = nil
+        } catch {
+            if Task.isCancelled { return }
+            // The skies you already had stay on the globe.
+            loadProblem = Problem.isOffline(error) ? "You’re offline. Try again" : "Couldn’t load the skies. Try again"
+        }
+        hasLoaded = true
+    }
+
+    private func retry() {
+        Task { await load() }
+        Task { await env.localWeather.start() }
     }
 }
 

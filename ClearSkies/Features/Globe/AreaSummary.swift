@@ -1,37 +1,9 @@
 import Foundation
 
-// What the "preview page" says about an area: the skies that were tapped, boiled down to a
-// few plain facts. Everything here is counted from the real posts. Nothing is guessed.
+// A few plain facts about a group of skies: what to call it, how many cities it holds, where its middle is.
 
 struct AreaSummary {
     let skies: [Sky]
-
-    /// How many skies show each haze level.
-    var counts: [HazeLevel: Int] {
-        Dictionary(skies.map { ($0.hazeLevel, 1) }, uniquingKeysWith: +)
-    }
-
-    /// The most common look. If two are tied, the hazier one wins (it matters more to know).
-    var dominant: HazeLevel {
-        HazeLevel.allCases.max { a, b in
-            let ca = counts[a] ?? 0, cb = counts[b] ?? 0
-            if ca != cb { return ca < cb }
-            return HazeLevel.allCases.firstIndex(of: a)! < HazeLevel.allCases.firstIndex(of: b)!
-        } ?? .clear
-    }
-
-    var dominantCount: Int { counts[dominant] ?? 0 }
-
-    var latest: Date? { skies.map(\.createdAt).max() }
-
-    /// Average of the air quality numbers people shared (most posts won't have one).
-    var averageAQI: Int? {
-        let values = skies.compactMap(\.aqi)
-        guard !values.isEmpty else { return nil }
-        return Int((Double(values.reduce(0, +)) / Double(values.count)).rounded())
-    }
-
-    var aqiCount: Int { skies.compactMap(\.aqi).count }
 
     /// The most common city name (newest wins a tie).
     var title: String {
@@ -44,24 +16,7 @@ struct AreaSummary {
 
     var cityCount: Int { Set(skies.map(\.city)).count }
 
-    /// Country codes, most common first.
-    var countryCodes: [String] {
-        var tally: [String: Int] = [:]
-        for sky in skies { tally[sky.countryCode, default: 0] += 1 }
-        return tally.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
-    }
-
-    /// The newest real note (never the made-up text on sample skies).
-    var latestNote: String? {
-        skies.filter { !$0.isSample }
-            .sorted { $0.createdAt > $1.createdAt }
-            .compactMap(\.note)
-            .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    }
-
-    var allSamples: Bool { !skies.isEmpty && skies.allSatisfy(\.isSample) }
-
-    /// The middle of the skies, as latitude and longitude (degrees), for "Zoom in here".
+    /// The middle of the skies, as latitude and longitude (degrees), for zooming in on them.
     var center: (lat: Double, lng: Double) {
         guard !skies.isEmpty else { return (0, 0) }
         // Averaging the 3D points (not the raw numbers) keeps it right near the date line.

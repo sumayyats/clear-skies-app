@@ -13,9 +13,10 @@ Dashboard > **Authentication** > **Sign In / Providers** > switch on **Allow ano
 
 ## 3. Run the migration
 Dashboard > **SQL Editor** > **New query**, paste all of `migration.sql`, press **Run**.
+Then do the same with `migration_003_lock_rate_limit_functions.sql` (a security tidy-up), and then `migration_004_letters_and_conditions.sql` (ten sky conditions, 400-character letters).
 
-Already ran an older `migration.sql` (before Cloudy and Rainy existed)? Also run `migration_002_cloudy_rainy.sql` once the same way.
-It creates the `skies` and `reports` tables, the security rules, the posting limits and the
+Already ran an older `migration.sql` (before Cloudy and Rainy existed)? Run `migration_002_cloudy_rainy.sql` once the same way, before number 003.
+`migration.sql` creates the `skies` and `reports` tables, the security rules, the posting limits and the
 `sky-photos` storage bucket. If you see "already exists" errors, it was already run.
 
 ## 4. Give the app its keys

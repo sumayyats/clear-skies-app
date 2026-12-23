@@ -1,11 +1,11 @@
 import SwiftUI
 
-// The pill at the top of the globe. It shows the weather in YOUR city, like "Kuching  31° Cloudy".
+// The pill at the top of the globe. It shows the weather in YOUR city, like "London  8° Cloudy".
 // Before you've shared your location it says "Use my location" (tap to allow).
 
 struct LocalWeatherPill: View {
     var model: LocalWeatherModel
-    var onFocus: (City) -> Void      // fly the globe to the city
+    var onOpen: (City) -> Void       // open the city: its skies and weather
     var onSearch: () -> Void         // no city nearby: open the search instead
 
     @Environment(\.openURL) private var openURL
@@ -14,14 +14,17 @@ struct LocalWeatherPill: View {
         Button(action: tapped) {
             HStack(spacing: 8) { content }
                 .padding(.horizontal, 16)
-                .frame(minHeight: 44)
-                .csGlass(in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.csRim, lineWidth: 1.5))
+                .frame(minHeight: 48)
+                .homeSurface(in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle())
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
-        .sensoryFeedback(.selection, trigger: model.state)
+        // A small tap in the hand for a new city or an answer, not each time the temperature is updated.
+        .sensoryFeedback(.selection, trigger: model.state) { old, new in
+            if case .ready(let before, _) = old, case .ready(let after, _) = new { return before != after }
+            return true
+        }
     }
 
     // MARK: What it shows
@@ -37,19 +40,19 @@ struct LocalWeatherPill: View {
             label("Finding your city…")
         case .ready(let city, let weather):
             if let weather {
-                Image(systemName: weather.sky.symbol).foregroundStyle(weather.sky.color)
+                ConditionIcon(condition: weather.sky, size: 32)
             } else {
                 Image(systemName: "location.fill").foregroundStyle(Color.csPrimary)
             }
             Text(city.name)
-                .font(.system(.footnote, design: .rounded, weight: .heavy))
+                .font(.system(.body, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.csInk)
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.7)
             if let weather {
-                Text("\(Self.temperature(weather.temperatureC)) \(Text(weather.sky.title))")
-                    .font(.system(.footnote, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.csInkMuted)
-                    .lineLimit(1)
+                Text("\(Self.temperature(weather.temperatureC)) \(weather.name)")
+                    .font(.csBody)
+                    .foregroundStyle(Color.csInk)
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
         case .denied:
             Image(systemName: "location.slash.fill").foregroundStyle(Color.csInkMuted)
@@ -65,9 +68,9 @@ struct LocalWeatherPill: View {
 
     private func label(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.system(.footnote, design: .rounded, weight: .heavy))
+            .font(.csButton)
             .foregroundStyle(Color.csInk)
-            .lineLimit(1)
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     /// "31°" in the unit your region uses (Celsius or Fahrenheit).
@@ -85,7 +88,7 @@ struct LocalWeatherPill: View {
         case .locating:
             break
         case .ready(let city, _):
-            onFocus(city)
+            onOpen(city)
         case .denied:
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         case .noCity:
@@ -98,7 +101,7 @@ struct LocalWeatherPill: View {
         case .idle: String(localized: "Use my location")
         case .locating: String(localized: "Finding your city")
         case .ready(let city, let weather):
-            weather.map { "\(city.name). \(Self.temperature($0.temperatureC)), \($0.sky.spokenName)" } ?? city.name
+            weather.map { "\(city.name). \(Self.temperature($0.temperatureC)), \($0.name)" } ?? city.name
         case .denied: String(localized: "Location is off")
         case .noCity: String(localized: "No city near you yet")
         case .failed: String(localized: "Couldn't find your location")
@@ -108,7 +111,7 @@ struct LocalWeatherPill: View {
     private var hint: String {
         switch model.state {
         case .idle: String(localized: "Finds your nearest city. Your exact position is never saved.")
-        case .ready: String(localized: "Shows your city on the globe")
+        case .ready: String(localized: "Opens your city")
         case .denied: String(localized: "Opens Settings")
         case .noCity: String(localized: "Opens city search")
         case .failed: String(localized: "Tries again")

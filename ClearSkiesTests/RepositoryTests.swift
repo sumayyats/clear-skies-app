@@ -16,7 +16,7 @@ struct RepositoryTests {
     private func sky(status: SkyStatus, author: UUID = UUID(), minutesAgo: Double = 0) -> Sky {
         Sky(id: UUID(), createdAt: Date().addingTimeInterval(-minutesAgo * 60), authorId: author,
             city: "Pekanbaru", region: "Riau", countryCode: "ID", lat: 0.51, lng: 101.45,
-            photoPath: "x.jpg", hazeLevel: .hazy, note: nil, aqi: nil, tags: [], status: status)
+            photoPath: "x.jpg", condition: .haze, note: nil, aqi: nil, tags: [], status: status)
     }
 
     @Test func listApprovedHidesPendingAndRejected() async throws {
@@ -39,7 +39,7 @@ struct RepositoryTests {
     @Test func newPostStartsPendingAndIsNotListed() async throws {
         let repo = MockSkyRepository(blocks: makeBlocks())
         let city = City(name: "Kuching", region: "Sarawak", countryCode: "MY", lat: 1.55, lng: 110.34)
-        try await repo.create(NewSky(city: city, hazeLevel: .clear, photoJPEG: Data([1, 2, 3])))
+        try await repo.create(NewSky(city: city, condition: .clear, photoJPEG: Data([1, 2, 3])))
         #expect(repo.skies.count == 1)
         #expect(repo.skies[0].status == .pending)
         #expect(try await repo.listApproved().isEmpty)
@@ -48,7 +48,7 @@ struct RepositoryTests {
     @Test func autoApproveMakesNewPostVisible() async throws {
         let repo = MockSkyRepository(blocks: makeBlocks(), autoApprove: true)
         let city = City(name: "Kuching", region: nil, countryCode: "MY", lat: 1.55, lng: 110.34)
-        try await repo.create(NewSky(city: city, hazeLevel: .red, photoJPEG: Data()))
+        try await repo.create(NewSky(city: city, condition: .fire, photoJPEG: Data()))
         #expect(try await repo.listApproved().count == 1)
     }
 
@@ -62,6 +62,16 @@ struct RepositoryTests {
         let after = try await repo.listApproved()
         #expect(after.count == 1)
         #expect(after.allSatisfy { $0.authorId != bad })
+    }
+
+    @Test func unblockingBringsTheirSkiesBack() async throws {
+        let blocks = makeBlocks()
+        let someone = UUID()
+        let repo = MockSkyRepository(skies: [sky(status: .approved, author: someone)], blocks: blocks)
+        await repo.block(authorID: someone)
+        #expect(try await repo.listApproved().isEmpty)
+        blocks.remove(someone)
+        #expect(try await repo.listApproved().count == 1)
     }
 
     @Test func reportsAreRecorded() async throws {

@@ -38,24 +38,33 @@ enum ImageProcessor {
     /// Full pipeline: original photo data in, small metadata-free JPEG out.
     static func prepareForUpload(_ data: Data) throws -> Data {
         guard data.count <= maxInputBytes else { throw Failure.tooLarge }
+        let image = try shrink(data, longSide: Int(maxLongSide))
+        for quality in [0.82, 0.7, 0.55, 0.4] {
+            let jpeg = try encodeJPEG(image, quality: quality)
+            if jpeg.count <= maxOutputBytes { return jpeg }
+        }
+        throw Failure.tooLarge
+    }
+
+    /// The small copy for bubbles and lists: 400 px on the long side, usually about 30 KB.
+    static func thumbnail(_ data: Data) throws -> Data {
+        try encodeJPEG(shrink(data, longSide: 400), quality: 0.7)
+    }
+
+    private static func shrink(_ data: Data, longSide: Int) throws -> CGImage {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { throw Failure.unreadable }
 
         // ImageIO makes the shrunk copy directly and also turns it the right way up.
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: Int(maxLongSide),
+            kCGImageSourceThumbnailMaxPixelSize: longSide,
             kCGImageSourceShouldCacheImmediately: true,
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
             throw Failure.unreadable
         }
-
-        for quality in [0.82, 0.7, 0.55, 0.4] {
-            let jpeg = try encodeJPEG(image, quality: quality)
-            if jpeg.count <= maxOutputBytes { return jpeg }
-        }
-        throw Failure.tooLarge
+        return image
     }
 
     /// Writes a brand-new JPEG. We pass no metadata, so none is written.

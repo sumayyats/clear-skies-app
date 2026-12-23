@@ -94,4 +94,38 @@ struct CitySearchTests {
         #expect(!bundled.cities.isEmpty)
         #expect(bundled.search("palangka").first?.countryCode == "ID")
     }
+
+    @Test func accentsHyphensAndApostrophesDoNotMatter() {
+        let tricky = CitySearch(cities: [
+            City(name: "Łódź", region: nil, countryCode: "PL", lat: 51.77, lng: 19.47),
+            City(name: "Xi’an", region: "Shaanxi", countryCode: "CN", lat: 34.26, lng: 108.93),
+            City(name: "Stoke-on-Trent", region: "England", countryCode: "GB", lat: 53.0, lng: -2.18),
+        ])
+        #expect(tricky.search("lodz").first?.countryCode == "PL")
+        #expect(tricky.search("xian").first?.countryCode == "CN")
+        #expect(tricky.search("Xi'an").first?.countryCode == "CN")
+        #expect(tricky.search("stoke on").first?.countryCode == "GB")
+    }
+
+    @Test func theCityListIsLongAndClean() {
+        let cities = CitySearch.bundled.cities
+        #expect(cities.count > 5000)
+        #expect(Set(cities.map(\.id)).count == cities.count)          // no city twice
+        #expect(cities.allSatisfy { abs($0.lat) <= 90 && abs($0.lng) <= 180 && !$0.name.isEmpty && $0.name.count <= 120 })
+        // The biggest one comes first: London in England, before the one in Canada.
+        #expect(CitySearch.bundled.search("London").first?.countryCode == "GB")
+        // Districts of a big city are left out, so "Use my location" there says the city.
+        #expect(CitySearch.bundled.nearest(lat: 51.54, lng: -0.10, maxKm: 200)?.name == "London")
+    }
+}
+
+struct ProblemTests {
+    @Test func noInternetGetsItsOwnSentence() {
+        #expect(Problem.isOffline(URLError(.notConnectedToInternet)))
+        #expect(Problem.isOffline(URLError(.networkConnectionLost)))
+        #expect(!Problem.isOffline(URLError(.badURL)))
+        #expect(!Problem.isOffline(SkyRepositoryError.badResponse(500)))
+        #expect(Problem.sentence(for: URLError(.notConnectedToInternet)) != URLError(.notConnectedToInternet).localizedDescription)
+        #expect(Problem.sentence(for: SkyRepositoryError.server("Too many posts")) == "Too many posts")
+    }
 }

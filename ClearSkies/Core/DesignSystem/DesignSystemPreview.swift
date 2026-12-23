@@ -115,7 +115,7 @@ struct DesignSystemPreview: View {
                 }
                 HStack(spacing: CSSpace.xs) {
                     CSFrozenLabel(text: "Clear", systemImage: "sun.max.fill")
-                    CSFrozenLabel(text: "Hazy", systemImage: "cloud.fog.fill")
+                    CSFrozenLabel(text: "Haze", systemImage: "cloud.fog.fill")
                     CSGlassCard {
                         Text("Glass").font(.csButtonSmall).foregroundStyle(Color.csInk)
                     }

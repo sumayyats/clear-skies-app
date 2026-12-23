@@ -1,7 +1,7 @@
 import Foundation
 
 // How far apart two points on Earth are, "as the crow flies" (great-circle / haversine distance).
-// Used to find the nearest city (CityLocator) and for the "120 km from Kuching" line on a sky.
+// Used to find the nearest city (CityLocator) and for the "120 km from London" line on a sky.
 
 enum GeoDistance {
     /// Distance in kilometres between two latitude/longitude points.

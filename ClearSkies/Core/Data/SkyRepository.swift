@@ -20,10 +20,14 @@ protocol SkyRepository {
 
     /// Where to load a sky's photo from (nil when there is no photo, e.g. sample pins).
     func photoURL(for sky: Sky) -> URL?
+
+    /// The small copy of the photo, for bubbles and lists. The full photo when there is no small one.
+    func thumbURL(for sky: Sky) -> URL?
 }
 
 extension SkyRepository {
     func photoURL(for sky: Sky) -> URL? { nil }
+    func thumbURL(for sky: Sky) -> URL? { photoURL(for: sky) }
 }
 
 enum SkyRepositoryError: LocalizedError {

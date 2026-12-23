@@ -11,10 +11,14 @@ import RealityKit
 @Observable
 final class GlobeMotion {
     /// Where the globe points when it isn't turning by itself.
-    var base = GlobeCamera.centered(onLat: 0.5, lng: 114)    // Borneo
+    var base = GlobeMotion.opening
+    /// The app opens on London, sitting a little above the middle so the tropics show too.
+    static let opening = GlobeCamera.centered(onLat: 51.5, lng: -0.13, tilt: -0.3)
     var autoTurning = true
     var autoStart = Date()
     var size: CGSize = .zero
+    /// True once the ball wears its first map. Until then its glow, shading and photos stay hidden.
+    var hasMap = false
 
     /// A short smooth move to a new view (used when you tap a cluster).
     struct Flight { var from: GlobeCamera; var to: GlobeCamera; var start: Date; var duration: Double }
@@ -39,6 +43,10 @@ final class GlobeMotion {
     /// How many times in a row nothing could be placed (RealityKit may need a moment at launch).
     @ObservationIgnored var emptyRetries = 0
     @ObservationIgnored var needsProjection = true
+    /// True while a finger is on the globe: the bubbles then update on every frame, so they stay on their cities.
+    @ObservationIgnored var isTouched = false
+    /// True when a pin update was skipped to save work, so the last movement is never missed.
+    @ObservationIgnored var projectionIsLate = false
     @ObservationIgnored var lastProjected: (camera: GlobeCamera, size: CGSize, time: Date)?
     @ObservationIgnored var subscription: EventSubscription?
 

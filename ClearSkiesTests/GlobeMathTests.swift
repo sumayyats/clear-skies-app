@@ -24,10 +24,10 @@ struct GlobeMathTests {
         #expect(!GlobeMath.project(v, distance: cam.distance(in: size), size: size).visible)
     }
 
-    @Test func globeFillsAboutEightyFivePercentOfTheWidth() {
+    @Test func globeFillsAsMuchOfTheWidthAsInFigma() {
         let cam = GlobeCamera(yaw: 0, pitch: 0, zoom: 1)
         let r = GlobeMath.screenRadius(distance: cam.distance(in: size), size: size)
-        #expect(abs(r - 168) < 2)     // 400 × 0.42
+        #expect(abs(r - 174.4) < 2)     // 400 × 0.436
     }
 
     @Test func zoomingInMovesTheCameraCloser() {
@@ -68,7 +68,7 @@ struct GlobeFilterTests {
     func sky(hoursAgo: Double, country: String) -> Sky {
         Sky(id: UUID(), createdAt: now.addingTimeInterval(-hoursAgo * 3600), authorId: UUID(),
             city: "X", region: nil, countryCode: country, lat: 0, lng: 0, photoPath: "",
-            hazeLevel: .clear, note: nil, aqi: nil, tags: [], status: .approved)
+            condition: .clear, note: nil, aqi: nil, tags: [], status: .approved)
     }
 
     @Test func defaultShowsTheLastSevenDays() {
@@ -91,40 +91,29 @@ struct GlobeFilterTests {
     @Test func aqiCategories() {
         #expect(SkyText.airQualityLevel(for: 30) == .good)
         #expect(SkyText.airQualityLevel(for: 80) == .moderate)
+        #expect(SkyText.airQualityLevel(for: 150) == .sensitive)
         #expect(SkyText.airQualityLevel(for: 186) == .unhealthy)
+        #expect(SkyText.airQualityLevel(for: 300) == .veryUnhealthy)
         #expect(SkyText.airQualityLevel(for: 320) == .hazardous)
     }
 }
 
 struct AreaSummaryTests {
-    private func sky(_ level: HazeLevel, city: String = "Pekanbaru", aqi: Int? = nil, hoursAgo: Double = 1,
-                     note: String? = nil, sample: Bool = false, lat: Double = 0.5, lng: Double = 101.4) -> Sky {
-        Sky(id: UUID(), createdAt: Date().addingTimeInterval(-hoursAgo * 3600), authorId: UUID(), city: city, region: nil,
-            countryCode: "ID", lat: lat, lng: lng, photoPath: "x", hazeLevel: level, note: note, aqi: aqi, tags: [],
-            status: .approved, isSample: sample)
+    private func sky(_ level: SkyCondition, city: String = "Pekanbaru",
+                     lat: Double = 0.5, lng: Double = 101.4) -> Sky {
+        Sky(id: UUID(), createdAt: Date(), authorId: UUID(), city: city, region: nil,
+            countryCode: "ID", lat: lat, lng: lng, photoPath: "x", condition: level, note: nil, aqi: nil, tags: [],
+            status: .approved)
     }
 
-    @Test func mostCommonLookWinsAndTiesGoToTheHazierOne() {
-        #expect(AreaSummary(skies: [sky(.clear), sky(.heavy), sky(.heavy)]).dominant == .heavy)
-        #expect(AreaSummary(skies: [sky(.clear), sky(.red)]).dominant == .red)     // tie: hazier wins
-    }
-
-    @Test func averagesOnlyThePostsThatHaveAnAQI() {
-        let s = AreaSummary(skies: [sky(.hazy, aqi: 100), sky(.hazy, aqi: 200), sky(.hazy)])
-        #expect(s.averageAQI == 150)
-        #expect(s.aqiCount == 2)
-        #expect(AreaSummary(skies: [sky(.clear)]).averageAQI == nil)
-    }
-
-    @Test func titleIsTheMostCommonCityAndNotesSkipSamples() {
-        let s = AreaSummary(skies: [sky(.hazy, city: "Jambi"), sky(.hazy, city: "Pekanbaru"), sky(.hazy, city: "Pekanbaru"),
-                                    sky(.hazy, hoursAgo: 5, note: "Smells of smoke"), sky(.hazy, note: "fake", sample: true)])
+    @Test func titleIsTheMostCommonCity() {
+        let s = AreaSummary(skies: [sky(.haze, city: "Jambi"), sky(.haze, city: "Pekanbaru"), sky(.haze, city: "Pekanbaru")])
         #expect(s.title == "Pekanbaru")
-        #expect(s.latestNote == "Smells of smoke")
+        #expect(s.cityCount == 2)
     }
 
     @Test func centreSitsBetweenTheSkies() {
-        let c = AreaSummary(skies: [sky(.hazy, lat: 0, lng: 100), sky(.hazy, lat: 0, lng: 110)]).center
+        let c = AreaSummary(skies: [sky(.haze, lat: 0, lng: 100), sky(.haze, lat: 0, lng: 110)]).center
         #expect(abs(c.lat) < 0.1)
         #expect(abs(c.lng - 105) < 0.2)
     }

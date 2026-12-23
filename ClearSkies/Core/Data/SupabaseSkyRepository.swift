@@ -49,20 +49,26 @@ final class SupabaseSkyRepository: SkyRepository {
         sky.isSample ? nil : baseURL.appendingPathComponent("storage/v1/object/public/sky-photos/\(sky.photoPath)")
     }
 
+    func thumbURL(for sky: Sky) -> URL? {
+        guard !sky.isSample, let small = sky.thumbPath else { return photoURL(for: sky) }
+        return baseURL.appendingPathComponent("storage/v1/object/public/sky-photos/\(small)")
+    }
+
     // MARK: Write
 
     func create(_ draft: NewSky) async throws {
         let signedIn = try await auth.validSession()
 
         // 1. Upload the photo into this user's own folder (lower-case id, as the server expects).
-        let path = "\(signedIn.userId.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-        var upload = URLRequest(url: baseURL.appendingPathComponent("storage/v1/object/sky-photos/\(path)"))
-        upload.httpMethod = "POST"
-        authorize(&upload, token: signedIn.accessToken)
-        upload.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
-        upload.setValue("false", forHTTPHeaderField: "x-upsert")
-        let (uploadData, uploadResponse) = try await session.upload(for: upload, from: draft.photoJPEG)
-        try SupabaseHTTP.check(uploadResponse, uploadData)
+        let name = "\(signedIn.userId.uuidString.lowercased())/\(UUID().uuidString.lowercased())"
+        let path = "\(name).jpg"
+        try await uploadPhoto(draft.photoJPEG, to: path, token: signedIn.accessToken)
+        // The small copy is only there for speed: if it fails, the post still goes through without it.
+        var thumbPath: String?
+        if let thumb = draft.thumbJPEG,
+           (try? await uploadPhoto(thumb, to: "\(name)-small.jpg", token: signedIn.accessToken)) != nil {
+            thumbPath = "\(name)-small.jpg"
+        }
 
         // 2. Add the row. We don't ask for it back ("return=minimal").
         var body: [String: Any] = [
@@ -71,12 +77,13 @@ final class SupabaseSkyRepository: SkyRepository {
             "lat": draft.city.lat,
             "lng": draft.city.lng,
             "photo_path": path,
-            "haze_level": draft.hazeLevel.rawValue,
-            "tags": draft.tags.map(\.rawValue).sorted(),
+            "condition": draft.condition.rawValue,
         ]
         if let region = draft.city.region { body["region"] = region }
         if let note = draft.note, !note.isEmpty { body["note"] = note }
         if let aqi = draft.aqi { body["aqi"] = aqi }
+        if let temperature = draft.temperatureC { body["temperature_c"] = temperature }
+        if let thumbPath { body["thumb_path"] = thumbPath }
 
         try await postRow(table: "skies", body: body, token: signedIn.accessToken)
     }
@@ -93,6 +100,16 @@ final class SupabaseSkyRepository: SkyRepository {
     }
 
     // MARK: Helpers
+
+    private func uploadPhoto(_ jpeg: Data, to path: String, token: String) async throws {
+        var request = URLRequest(url: baseURL.appendingPathComponent("storage/v1/object/sky-photos/\(path)"))
+        request.httpMethod = "POST"
+        authorize(&request, token: token)
+        request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+        request.setValue("false", forHTTPHeaderField: "x-upsert")
+        let (data, response) = try await session.upload(for: request, from: jpeg)
+        try SupabaseHTTP.check(response, data)
+    }
 
     private func postRow(table: String, body: [String: Any], token: String) async throws {
         var request = URLRequest(url: baseURL.appendingPathComponent("rest/v1/\(table)"))

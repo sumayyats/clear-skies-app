@@ -8,17 +8,18 @@ From everyday weather to wildfire haze, Clear Skies invites you to notice how sk
 
 ## Design
 
-The app is being redesigned around polaroids and letters. The design to build from is in [Figma](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030). Details are in [CLAUDE.md](CLAUDE.md).
+The app is built around polaroids and letters. The design to build from is in [Figma](https://www.figma.com/design/Hlcs7bfqxONwuCEKjefy4y/Clear-Sky-Project?node-id=133-1030). Details are in [CLAUDE.md](CLAUDE.md).
 
 ## Features in the current build
 
-- **Globe home screen.** A painted 3D globe (RealityKit) with area bubbles. Each bubble shows the most common sky condition, and a number shows skies you haven't watched yet.
-- **Post your sky.** Take or pick a photo, choose a city, tag the sky, and add an optional note. Posts are checked before they appear.
-- **Story viewer and area preview.** Tap a bubble to see a summary, then watch the skies full screen. Report and Block are on every post.
+- **Globe home screen.** A painted 3D globe (RealityKit) with photo bubbles. A number shows skies you haven't watched yet. Zoom in close and it becomes a map.
+- **Post your sky.** Take or pick a photo, choose one of ten skies, and write an optional letter of up to 400 characters. Posts are checked before they appear.
+- **Letters.** Open the envelope, read the letter, and turn the photo over to see the weather that day. Save a place to find its letters in Your letters.
+- **Place page and stories.** Tap a bubble to see a place and its weather, then watch its skies full screen. Report and Block are on every post.
 - **Themes.** Clear Day, Haze, Night and Golden Hour.
 - **Local weather pill.** From Open-Meteo, shown at the top of the globe.
 - **List view** as an accessible alternative to the globe.
-- **Coming soon (in Settings):** Learn and Haze Frame.
+- **Hidden until ready:** Learn and Haze Frame.
 
 ## Tech
 
@@ -47,7 +48,7 @@ For smoothness, judge the globe in a **Release** build or on a real phone. Debug
 
 ## Connect the real backend (optional)
 
-1. Create a Supabase project and run `supabase/migration.sql` (see `supabase/README.md`).
+1. Create a Supabase project and run `supabase/migration.sql`, `supabase/migration_003_lock_rate_limit_functions.sql`, then `supabase/migration_004_letters_and_conditions.sql` (see `supabase/README.md`).
 2. Copy `ClearSkies/Resources/Config.example.plist` to `ClearSkies/Resources/Config.plist`.
 3. Fill in `SupabaseURL` and `SupabaseAnonKey`. Use the public anon key only, never the service-role key.
 
@@ -87,4 +88,5 @@ See [TODO.md](TODO.md) for things the owner still needs to verify, such as guida
 - Country flags: [circle-flags](https://github.com/HatScripts/circle-flags) (MIT)
 - Land shapes: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Cities: [GeoNames](https://www.geonames.org/) (CC BY 4.0)
+- Letter font: [Special Elite](https://github.com/google/fonts/tree/main/apache/specialelite) by Astigmatic (Apache License 2.0)
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
