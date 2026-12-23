@@ -93,6 +93,7 @@ struct LoadProblemPill: View {
             .homeSurface(in: Capsule())
         }
         .buttonStyle(PressableStyle())
+        .environment(\.colorScheme, .light)      // the pill is white in every theme, so its words stay dark
         .accessibilityHint("Tries again")
     }
 }

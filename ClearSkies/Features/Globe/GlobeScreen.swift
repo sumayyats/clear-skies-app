@@ -164,7 +164,6 @@ struct GlobeScreen: View {
                 .environment(\.colorScheme, .light)
             if let loadProblem {
                 LoadProblemPill(text: loadProblem, onRetry: retry)
-                    .environment(\.colorScheme, .light)
             }
         }
         .padding(.horizontal, CSSpace.m)
