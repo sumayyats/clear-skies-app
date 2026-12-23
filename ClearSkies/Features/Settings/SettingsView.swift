@@ -13,10 +13,10 @@ struct SettingsView: View {
             SheetPage(title: "Settings", onClose: { dismiss() }) {
                 VStack(spacing: CSSpace.s) {
                     link("IconThemes", "Themes", themeName) { ThemesView() }
-                    link("IconHome", "Saved places", savedNames) { SavedPlacesView() }
                     link("IconHome", "Home city", homeName) { HomeCityView() }
-                    link("IconLearn", "Community rules", Text("City only, photos reviewed")) { CommunityRulesView() }
-                    link("IconAlert", "Report or block", Text("Keep skies friendly")) { ReportOrBlockView() }
+                    link("IconHome", "Saved places", nil) { SavedPlacesView() }
+                    link("IconLearn", "Community rules", nil) { CommunityRulesView() }
+                    link("IconAlert", "Report or block", nil) { ReportOrBlockView() }
                     link("IconTree", "About", nil) { AboutView() }
                 }
                 Text("Clear Skies is not an official alert or forecasting service.")
@@ -38,19 +38,13 @@ struct SettingsView: View {
     private func link<Page: View>(_ icon: String, _ title: LocalizedStringKey, _ detail: Text?,
                                   @ViewBuilder page: @escaping () -> Page) -> some View {
         NavigationLink(destination: page) {
-            CardRow(picture: .icon(icon), title: Text(title), detail: detail)
+            CardRow(picture: .icon(icon), title: Text(title), detail: detail, minHeight: 76)      // all the same height, with or without a small line
         }
         .buttonStyle(PressableStyle())
     }
 
     private var themeName: Text {
         env.themes.choice.map { Text($0.title) } ?? Text("Match my phone")
-    }
-
-    /// "London, Kuching"
-    private var savedNames: Text {
-        env.saved.cities.isEmpty ? Text("None yet")
-            : Text(verbatim: env.saved.cities.map { $0.name }.formatted(.list(type: .and, width: .narrow)))
     }
 
     private var homeName: Text {

@@ -23,6 +23,7 @@ struct CardRow: View {
     var ending = Ending.arrow
     /// A peach card, for the one that is chosen now.
     var highlighted = false
+    var minHeight: CGFloat = 60
 
     var body: some View {
         HStack(spacing: CSSpace.s) {
@@ -46,7 +47,7 @@ struct CardRow: View {
         }
         .padding(.horizontal, CSSpace.m)
         .padding(.vertical, CSSpace.s)
-        .frame(maxWidth: .infinity, minHeight: 60)
+        .frame(maxWidth: .infinity, minHeight: minHeight)
         .background(highlighted ? Color.csSecondaryPressed : .csBackground,
                     in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .cardOutline()

@@ -35,7 +35,7 @@ struct RuleCards: View {
             rule("SkyRain", "Skies only", "Post a photo of the sky. No faces, no personal information.")
             rule("IconHome", "City level only", "We only keep the city you pick, never your exact location.")
             rule("IconSatellite", "Checked first", "Every post is looked at before it appears on the globe.")
-            rule("IconJustice", "Report and block", "You can report any post, or block a person, from the \"...\" menu.")
+            rule("IconJustice", "Report and block", "You can report any post, or block a person, from the “…” menu.")
         }
     }
 
@@ -51,16 +51,35 @@ struct RuleCards: View {
             }
             .accessibilityElement(children: .combine)
         } else {
-            CardRow(picture: .icon(icon), title: Text(title), detail: Text(text), ending: .none)
+            // The icon on top, the words under it (Figma 15).
+            VStack(alignment: .leading, spacing: CSSpace.s) {
+                PaintedIcon(name: icon)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.csSubtitle).foregroundStyle(Color.csInk)
+                    Text(text).font(.csCaption).foregroundStyle(Color.csInkMuted)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(CSSpace.m)
+            .background(Color.csBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .cardOutline()
+            .accessibilityElement(children: .combine)
         }
     }
 }
 
 /// Terms of use and Privacy policy, as two cards.
 struct LegalLinks: View {
+    var privacyFirst = false        // About starts with the privacy policy, as in Figma
+
     var body: some View {
+        if privacyFirst { privacy }
         NavigationLink { LegalPage.terms } label: { CardRow(title: Text("Terms of use")) }
             .buttonStyle(PressableStyle())
+        if !privacyFirst { privacy }
+    }
+
+    private var privacy: some View {
         NavigationLink { LegalPage.privacy } label: { CardRow(title: Text("Privacy policy")) }
             .buttonStyle(PressableStyle())
     }

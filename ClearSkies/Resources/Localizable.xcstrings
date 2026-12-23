@@ -230,9 +230,6 @@
     "City level only. We never save where you are exactly." : {
 
     },
-    "City only, photos reviewed" : {
-
-    },
     "City only. No exact location is saved." : {
 
     },
@@ -434,9 +431,6 @@
     "Keep it" : {
 
     },
-    "Keep skies friendly" : {
-
-    },
     "Keep well away from the fire and its smoke. Follow local advice." : {
 
     },
@@ -519,9 +513,6 @@
 
     },
     "Nobody" : {
-
-    },
-    "None yet" : {
 
     },
     "Not a sky photo" : {
@@ -924,7 +915,7 @@
     "Yesterday" : {
 
     },
-    "You can report any post, or block a person, from the \"...\" menu." : {
+    "You can report any post, or block a person, from the “…” menu." : {
 
     },
     "You haven’t blocked anyone." : {

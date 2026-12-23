@@ -11,7 +11,7 @@ struct AboutView: View {
             // Hidden for now at Mayya's request. Add when ready: "Haze Frame: inspired by an idea from Anies Baswedan"
             CardText(title: "Credits",
                      text: "Built by Mayya · Orangi artwork by Lulu · Flags: circle-flags (MIT) · Letter font: Special Elite by Astigmatic (Apache 2.0) · Weather: Open-Meteo.com (CC BY 4.0) · Air quality: CAMS (Copernicus Atmosphere Monitoring Service), through Open-Meteo.com · Land: Natural Earth · Cities: GeoNames (CC BY 4.0)")
-            LegalLinks()
+            LegalLinks(privacyFirst: true)
             NavigationLink { ContactView() } label: { CardRow(title: Text("Contact us")) }
                 .buttonStyle(PressableStyle())
         }
