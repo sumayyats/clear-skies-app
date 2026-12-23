@@ -24,6 +24,7 @@ Decided: letters are anonymous, there are no replies, no smell/visibility/mask r
 - [ ] Decide who handles **emergency or legal requests** and add that contact.
 
 ## Please confirm (my proposals)
+- [ ] **Suggestions on the back of the photo** (`WeatherTip.swift`, Figma "05 Suggestions by weather"): please check the wording, and where cold (10°, 5°, 0°) and very hot (32°) begin. Those numbers are my proposal. Smoke, heat and flood wording was checked against [EPA](https://www.epa.gov/wildfires/reduce-your-smoke-exposure), [WHO](https://www.who.int/news-room/q-a-detail/heatwaves-how-to-stay-cool) and the [US National Weather Service](https://www.weather.gov/safety/flood-during). The other suggestions are common sense and have no source yet.
 - [ ] **Dark mode colours**: Figma has light values only. Dark values are in `Assets.xcassets` (colour sets named `Semantic...`). Replace or approve.
 - [ ] **Fire colour** `#C0392B` (`PaletteRedSky`, used before for Red sky): my proposal. Confirm or replace.
 - [x] Pin colours stay readable on every theme (pins keep their colours and a white edge; checked on Night).

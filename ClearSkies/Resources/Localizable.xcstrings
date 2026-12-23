@@ -100,6 +100,9 @@
     "A letter from %@" : {
 
     },
+    "A lovely sky for a walk outside." : {
+
+    },
     "A small awareness app about forest fires and haze, wherever they happen. People post the sky where they are, and everyone can see it." : {
 
     },
@@ -156,6 +159,9 @@
 
     },
     "Before you post" : {
+
+    },
+    "Better indoors, with the windows shut. Outside, a snug N95 mask helps." : {
 
     },
     "Big cities. Search to find yours." : {
@@ -317,6 +323,12 @@
     "Done" : {
 
     },
+    "Drink plenty of water and use it with care." : {
+
+    },
+    "Drink plenty of water, stay in the shade and rest in the hottest hours." : {
+
+    },
     "Dry spell" : {
 
     },
@@ -359,6 +371,9 @@
     "Fog" : {
 
     },
+    "For a sky like this" : {
+
+    },
     "Frame" : {
 
     },
@@ -381,6 +396,9 @@
 
     },
     "Good" : {
+
+    },
+    "Good for a walk outside. Wear a warm coat." : {
 
     },
     "Grey and orange, through smoke." : {
@@ -417,6 +435,9 @@
 
     },
     "Keep skies friendly" : {
+
+    },
+    "Keep well away from the fire and its smoke. Follow local advice." : {
 
     },
     "Keep windows closed, run an air purifier if you have one, and wear a well-fitted N95 mask outside." : {
@@ -465,6 +486,9 @@
 
     },
     "Next sky" : {
+
+    },
+    "Nice for a short walk. Take an umbrella, just in case." : {
 
     },
     "Night" : {
@@ -758,6 +782,12 @@
     "Spam or misleading" : {
 
     },
+    "Stay in if you can. Outside, wear waterproof clothes and shoes." : {
+
+    },
+    "Stay out of flood water, on foot and by car. Follow local advice." : {
+
+    },
     "Step %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -769,6 +799,12 @@
       }
     },
     "Switch camera" : {
+
+    },
+    "Take an umbrella and wear warm, waterproof clothes and shoes." : {
+
+    },
+    "Take an umbrella and wear waterproof shoes." : {
 
     },
     "Take photo" : {
@@ -849,6 +885,9 @@
     "We only keep the city you pick, never your exact location." : {
 
     },
+    "Wear a windproof jacket and leave the umbrella at home." : {
+
+    },
     "Weather from Open-Meteo. Not an official forecast." : {
 
     },
@@ -874,6 +913,9 @@
 
     },
     "Wind" : {
+
+    },
+    "Wrap up warm: thick coat, hat, gloves and waterproof shoes." : {
 
     },
     "Write your letter" : {

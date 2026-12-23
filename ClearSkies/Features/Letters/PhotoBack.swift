@@ -27,12 +27,21 @@ struct PhotoBack: View {
                 if let degrees = sky.temperatureC { row("Temperature", LocalWeatherPill.temperature(degrees)) }
                 if let aqi = sky.aqi { row("Air quality", "\(aqi) · \(SkyText.airQualityLevel(for: aqi).name)") }
 
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("For a sky like this").font(.csLetterCaption).foregroundStyle(PaperInk.muted)
+                    Text(verbatim: WeatherTip.text(for: sky)).font(.csLetterSmall)
+                        .foregroundStyle(Color(csHex: 0x2B1A10))
+                }
+                .fixedSize(horizontal: false, vertical: true)       // always all of its lines
+                .padding(.top, CSSpace.l)
+                .accessibilityElement(children: .combine)
+
                 Text("City only. No exact location is saved.")
                     .font(.csLetterCaption)
                     .foregroundStyle(PaperInk.muted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 40)
+                    .padding(.top, CSSpace.l)
             }
             .padding(.horizontal, 26)
             .padding(.vertical, 32)
